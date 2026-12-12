@@ -37,7 +37,7 @@ jobs:
           npx --yes --package="$package" open-agent-skills list | grep -Fx principal-engineer
           npx --yes --package="$package" open-agent-skills init --root "$root"
           npx --yes --package="$package" open-agent-skills add --all --root "$root"
-          test "$(find "$root/.agents/skills" -name SKILL.md | wc -l | tr -d '[:space:]')" = 119
+          test "$(find "$root/.agents/skills" -name SKILL.md | wc -l | tr -d '[:space:]')" = 122
           npx --yes --package="$package" open-agent-skills check --category security --root "$root"
           npx --yes --package="$package" open-agent-skills check --category domains --root "$root"
           npx --yes --package="$package" open-agent-skills check --category chat --root "$root"

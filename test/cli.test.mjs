@@ -16,12 +16,12 @@ function workspace(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
-test('list exposes 119 unique skills and still prints the three original modules', () => {
+test('list exposes 122 unique skills and still prints the three original modules', () => {
   const index = run('list');
   assert.equal(index.status, 0);
   const names = index.stdout.trim().split('\n');
-  assert.equal(names.length, 119);
-  assert.equal(new Set(names).size, 119);
+  assert.equal(names.length, 122);
+  assert.equal(new Set(names).size, 122);
   assert.deepEqual(names.slice(0, 3), ['truthful-mentor', 'principal-engineer', 'realtime-workflow']);
   for (const name of names.slice(0, 3)) {
     const result = run('print', name);
@@ -160,11 +160,11 @@ test('specialist categories have concrete and distinct rules, tests and examples
   assert.equal(run('list', '--search', 'nomatches1234').status, 1);
   assert.equal(run('list', '--category', '../outside').status, 2);
 });
-test('batch add installs all 119 skills and category check is read-only', t => {
+test('batch add installs all 122 skills and category check is read-only', t => {
   const dir = workspace(t);
   const add = run('add', '--all', '--root', dir);
   assert.equal(add.status, 0, add.stderr);
-  assert.equal(add.stdout.trim().split('\n').length, 119);
+  assert.equal(add.stdout.trim().split('\n').length, 122);
   assert.equal(run('check', '--root', dir).status, 0);
   const subset = workspace(t);
   const command = ['--category', 'web-design', '--target', 'claude', '--root', subset];
@@ -196,7 +196,7 @@ test('memory is disabled by default and approved notes persist between invocatio
 test('catalog index links all skill markdown files', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const links = [...readme.matchAll(/\]\((skills\/[^)]+\/SKILL\.md)\)/g)].map(match => match[1]);
-  assert.equal(new Set(links).size, 119);
+  assert.equal(new Set(links).size, 122);
   for (const link of links) assert.ok(existsSync(new URL('../' + link, import.meta.url)), link);
 });
 
@@ -223,4 +223,23 @@ test('domain and chat packs install all eight original additions and print a sin
     }
     assert.equal(run('check', ...flags).status, 0);
   }
+});
+
+test('design foundations can be discovered, installed, and checked without other skills', t => {
+  const dir = workspace(t);
+  const expected = ['color-and-gradient', 'motion-pacing-and-physics', 'typography-and-style'];
+  const flags = ['--category', 'design-foundations'];
+  const list = run('list', ...flags);
+  assert.equal(list.status, 0, list.stderr);
+  assert.deepEqual(list.stdout.trim().split('\n').map(line => line.split('\t')[0]), expected);
+  const add = run('add', ...flags, '--root', dir);
+  assert.equal(add.status, 0, add.stderr);
+  assert.equal(add.stdout.trim().split('\n').length, 3);
+  for (const id of expected) {
+    const printed = run('print', id);
+    assert.equal(printed.status, 0, printed.stderr);
+    assert.match(printed.stdout, /## Rules[\s\S]+## Verify[\s\S]+## Example[\s\S]+## Primary references/);
+    assert.equal(existsSync(join(dir, '.agents', 'skills', id, 'SKILL.md')), true);
+  }
+  assert.equal(run('check', ...flags, '--root', dir).status, 0);
 });

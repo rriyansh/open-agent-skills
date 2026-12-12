@@ -1,6 +1,6 @@
 # Open Agent Skills
 
-**119 local playbooks. Install one, a domain pack, or the full catalog without replacing your existing instructions.**
+**122 local playbooks. Install one, a domain pack, or the full catalog without replacing your existing instructions.**
 
 From a project with Node.js 22 or newer:
 
@@ -8,7 +8,7 @@ From a project with Node.js 22 or newer:
 npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add --category web-design
 ```
 
-Use `--category domains` for five engineering playbooks or `--category chat` for three communication and product playbooks. Change `--category web-design` to `--all` to install all **119** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. Pin a commit you have reviewed in place of `main` for repeatable installs.
+Use `--category domains` for five engineering playbooks or `--category chat` for three communication and product playbooks. Change `--category web-design` to `--all` to install all **122** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. Pin a commit you have reviewed in place of `main` for repeatable installs.
 
 ![Terminal preview: Open Agent Skills reports an edited local skill without overwriting it](docs/install-check.svg)
 
@@ -197,6 +197,14 @@ Search in this page or use `list --search TERM`. Each specialist, domain and cha
 - [`sitemap-and-crawl-policy`](skills/seo-compliance/sitemap-and-crawl-policy/SKILL.md)
 - [`structured-data-fact-check`](skills/seo-compliance/structured-data-fact-check/SKILL.md)
 - [`terms-page-project-scope`](skills/seo-compliance/terms-page-project-scope/SKILL.md)
+
+### design-foundations (3)
+
+Install the complete color, type and motion reference pack with `open-agent-skills add --category design-foundations`.
+
+- [`color-and-gradient`](skills/design-foundations/color-and-gradient/SKILL.md)
+- [`typography-and-style`](skills/design-foundations/typography-and-style/SKILL.md)
+- [`motion-pacing-and-physics`](skills/design-foundations/motion-pacing-and-physics/SKILL.md)
 
 ### web-design (12)
 
