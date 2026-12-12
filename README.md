@@ -2,13 +2,22 @@
 
 **122 local playbooks. Install one, a domain pack, or the full catalog without replacing your existing instructions.**
 
-From a project with Node.js 22 or newer:
+[Release v0.2.0](https://github.com/rriyansh/open-agent-skills/releases/tag/v0.2.0) · [Changelog](CHANGELOG.md) · [Build and package CI](https://github.com/rriyansh/open-agent-skills/actions/workflows/ci.yml)
+
+## Quickstart: inspect, install, verify
+
+Run from your project directory with Node.js 22 or newer, npm and Git. This example uses a pinned Git-source package (not an npm registry publication) and the default Codex target:
 
 ```sh
-npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add --category web-design
+package='git+https://github.com/rriyansh/open-agent-skills.git#v0.2.0'
+npx --yes --package="$package" open-agent-skills print release-package-smoke
+npx --yes --package="$package" open-agent-skills add release-package-smoke
+npx --yes --package="$package" open-agent-skills check release-package-smoke
 ```
 
-Use `--category domains` for five engineering playbooks or `--category chat` for three communication and product playbooks. Change `--category web-design` to `--all` to install all **122** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. For repeatable installs, pin a reviewed commit or release tag in place of `main`. See the [changelog](CHANGELOG.md) for version history.
+The first command previews the Markdown without installing it into your project. The second writes `.agents/skills/release-package-smoke/SKILL.md`; the third checks it against the packaged copy. To choose another host, use the same `--target` on `add` and `check`. To install a pack instead, replace the skill name with `--category web-design`, `--category domains`, or `--category chat`. Use `--all` only if you want the entire catalog.
+
+First use downloads the Git source and build dependencies. The installed CLI itself does not contact a model or require an API key. For reproducible usage, keep the release tag or substitute a reviewed commit rather than using `main`.
 
 ![Terminal preview: Open Agent Skills reports an edited local skill without overwriting it](docs/install-check.svg)
 
@@ -69,7 +78,7 @@ Explicit memory opt-in → bounded note on stdin → local named Markdown entry
 
 The CLI has no runtime dependencies or network requests. It uses preflight checks and exclusive creation, refuses conflicting files and nested symlinks, and never installs remote executable skills. Memory is project-local and requires explicit commands. Those are bounded behaviors, not an OS sandbox or OWASP certification; use trusted workspaces and review every change. The stdio plugin reads only packaged catalog files; it cannot access or modify memory.
 
-Build with `npm ci --ignore-scripts && npm test`; use `npm pack` to test the real installed binary. CI covers Node 22/24 on Linux and Node 24 on Windows and macOS. Full catalog count and links are checked in tests.
+Build and test a checkout with `npm ci --ignore-scripts && npm test`. The [package workflow](.github/workflows/ci.yml) also packs the repository and invokes the installed binary on Node 22/24 on Linux and Node 24 on Windows and macOS. It checks the installed version against the manifest, validates filtered catalog JSON, installs all packaged entries in a temporary directory, and exercises export and read-only checks. It does not validate native activation in each host.
 
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
