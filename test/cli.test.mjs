@@ -16,12 +16,12 @@ function workspace(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
-test('list exposes 111 unique skills and still prints the three original modules', () => {
+test('list exposes 119 unique skills and still prints the three original modules', () => {
   const index = run('list');
   assert.equal(index.status, 0);
   const names = index.stdout.trim().split('\n');
-  assert.equal(names.length, 111);
-  assert.equal(new Set(names).size, 111);
+  assert.equal(names.length, 119);
+  assert.equal(new Set(names).size, 119);
   assert.deepEqual(names.slice(0, 3), ['truthful-mentor', 'principal-engineer', 'realtime-workflow']);
   for (const name of names.slice(0, 3)) {
     const result = run('print', name);
@@ -160,11 +160,11 @@ test('specialist categories have concrete and distinct rules, tests and examples
   assert.equal(run('list', '--search', 'nomatches1234').status, 1);
   assert.equal(run('list', '--category', '../outside').status, 2);
 });
-test('batch add installs all 111 skills and category check is read-only', t => {
+test('batch add installs all 119 skills and category check is read-only', t => {
   const dir = workspace(t);
   const add = run('add', '--all', '--root', dir);
   assert.equal(add.status, 0, add.stderr);
-  assert.equal(add.stdout.trim().split('\n').length, 111);
+  assert.equal(add.stdout.trim().split('\n').length, 119);
   assert.equal(run('check', '--root', dir).status, 0);
   const subset = workspace(t);
   const command = ['--category', 'web-design', '--target', 'claude', '--root', subset];
@@ -196,6 +196,31 @@ test('memory is disabled by default and approved notes persist between invocatio
 test('catalog index links all skill markdown files', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const links = [...readme.matchAll(/\]\((skills\/[^)]+\/SKILL\.md)\)/g)].map(match => match[1]);
-  assert.equal(new Set(links).size, 111);
+  assert.equal(new Set(links).size, 119);
   for (const link of links) assert.ok(existsSync(new URL('../' + link, import.meta.url)), link);
+});
+
+test('domain and chat packs install all eight original additions and print a single playbook', t => {
+  const dir = workspace(t);
+  const packs = {
+    domains: ['backend-systems', 'debugging-and-review', 'frontend-ui', 'motion-graphics', 'security-hardening'],
+    chat: ['indian-and-global-context', 'product-and-business-advisor', 'smart-chat-assistant'],
+  };
+  for (const [category, names] of Object.entries(packs)) {
+    const flags = ['--category', category, '--target', 'gemini', '--root', dir];
+    const install = run('add', ...flags);
+    assert.equal(install.status, 0, install.stderr);
+    assert.equal(install.stdout.trim().split('\n').length, names.length);
+    for (const name of names) {
+      const file = join(dir, '.gemini', 'skills', name, 'SKILL.md');
+      const source = readFileSync(file, 'utf8');
+      assert.match(source, /## Never[\s\S]+## Verify[\s\S]+## Example/);
+      assert.match(source, new RegExp('name: ' + name));
+      const plain = run('print', name);
+      assert.equal(plain.status, 0);
+      assert.match(plain.stdout, /^# /);
+      assert.ok(!plain.stdout.startsWith('---'));
+    }
+    assert.equal(run('check', ...flags).status, 0);
+  }
 });

@@ -1,6 +1,6 @@
 # Open Agent Skills
 
-**111 local playbooks. Install one, a domain pack, or the full catalog without replacing your existing instructions.**
+**119 local playbooks. Install one, a domain pack, or the full catalog without replacing your existing instructions.**
 
 From a project with Node.js 22 or newer:
 
@@ -8,7 +8,7 @@ From a project with Node.js 22 or newer:
 npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add --category web-design
 ```
 
-Change `--category web-design` to `--all` to install all **111** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. Pin a commit you have reviewed in place of `main` for repeatable installs.
+Use `--category domains` for five engineering playbooks or `--category chat` for three communication and product playbooks. Change `--category web-design` to `--all` to install all **119** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. Pin a commit you have reviewed in place of `main` for repeatable installs.
 
 ![Terminal preview: Open Agent Skills reports an edited local skill without overwriting it](docs/install-check.svg)
 
@@ -18,6 +18,8 @@ Use the same npx prefix before the commands below; these short forms assume the 
 
 | Example | Result |
 | --- | --- |
+| `open-agent-skills add --category domains` | Install motion graphics, frontend UI, backend systems, security hardening, and debugging/review. |
+| `open-agent-skills add --category chat` | Install everyday chat, Indian/global context, and product/business coaching. |
 | `open-agent-skills list --category backend` | Find the 12 backend skills, their categories and descriptions. |
 | `open-agent-skills list --search graphql` | Search names and descriptions without using an external service. |
 | `open-agent-skills print queue-worker-reliability` | Copy one concise playbook into a normal chat. |
@@ -69,7 +71,7 @@ Build with `npm ci --ignore-scripts && npm test`; use `npm pack` to test the rea
 
 ## Catalog index
 
-Search in this page or use `list --search TERM`. Each specialist playbook contains its own concrete rules, anti-pattern, verification and example.
+Search in this page or use `list --search TERM`. Each specialist, domain and chat playbook includes concrete guidance, anti-patterns, verification and an example.
 
 ### Core (3)
 
@@ -107,6 +109,12 @@ Search in this page or use `list --search TERM`. Each specialist playbook contai
 - [`strict-payload-validation`](skills/backend/strict-payload-validation/SKILL.md)
 - [`webhook-delivery-contract`](skills/backend/webhook-delivery-contract/SKILL.md)
 
+### chat (3)
+
+- [`indian-and-global-context`](skills/chat/indian-and-global-context/SKILL.md)
+- [`product-and-business-advisor`](skills/chat/product-and-business-advisor/SKILL.md)
+- [`smart-chat-assistant`](skills/chat/smart-chat-assistant/SKILL.md)
+
 ### devops-testing (12)
 
 - [`bounded-fixtures-and-benchmarks`](skills/devops-testing/bounded-fixtures-and-benchmarks/SKILL.md)
@@ -121,6 +129,14 @@ Search in this page or use `list --search TERM`. Each specialist playbook contai
 - [`rollbacks-and-feature-flags`](skills/devops-testing/rollbacks-and-feature-flags/SKILL.md)
 - [`secrets-in-ci`](skills/devops-testing/secrets-in-ci/SKILL.md)
 - [`workflow-trigger-scope`](skills/devops-testing/workflow-trigger-scope/SKILL.md)
+
+### domains (5)
+
+- [`backend-systems`](skills/domains/backend-systems/SKILL.md)
+- [`debugging-and-review`](skills/domains/debugging-and-review/SKILL.md)
+- [`frontend-ui`](skills/domains/frontend-ui/SKILL.md)
+- [`motion-graphics`](skills/domains/motion-graphics/SKILL.md)
+- [`security-hardening`](skills/domains/security-hardening/SKILL.md)
 
 ### frontend (12)
 

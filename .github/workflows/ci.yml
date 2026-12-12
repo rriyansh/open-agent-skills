@@ -37,8 +37,10 @@ jobs:
           npx --yes --package="$package" open-agent-skills list | grep -Fx principal-engineer
           npx --yes --package="$package" open-agent-skills init --root "$root"
           npx --yes --package="$package" open-agent-skills add --all --root "$root"
-          test "$(find "$root/.agents/skills" -name SKILL.md | wc -l | tr -d '[:space:]')" = 111
+          test "$(find "$root/.agents/skills" -name SKILL.md | wc -l | tr -d '[:space:]')" = 119
           npx --yes --package="$package" open-agent-skills check --category security --root "$root"
+          npx --yes --package="$package" open-agent-skills check --category domains --root "$root"
+          npx --yes --package="$package" open-agent-skills check --category chat --root "$root"
           npx --yes --package="$package" open-agent-skills memory init --root "$root"
           printf '%s\n' 'Prefer recorded local fixture results.' | npx --yes --package="$package" open-agent-skills memory record preference --root "$root"
           npx --yes --package="$package" open-agent-skills check truthful-mentor --root "$root"
