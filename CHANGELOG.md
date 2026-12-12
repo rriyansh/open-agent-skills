@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.2.0
+
+- Add `list --json` for scripting. Existing category and search filters apply to the JSON output. Empty results are an empty array and exit status 1.
+- Add `--version` to identify the installed build.
+- Reject whitespace-only options instead of silently treating a blank search as unfiltered.
+- Bundle the design foundations pack from main: color and gradients, typography, and motion pacing. The catalog now includes 122 playbooks.
+
+## 0.1.0
+
+- Initial release of the local skills catalog and installer.

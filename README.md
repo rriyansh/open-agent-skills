@@ -8,7 +8,7 @@ From a project with Node.js 22 or newer:
 npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add --category web-design
 ```
 
-Use `--category domains` for five engineering playbooks or `--category chat` for three communication and product playbooks. Change `--category web-design` to `--all` to install all **122** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. Pin a commit you have reviewed in place of `main` for repeatable installs.
+Use `--category domains` for five engineering playbooks or `--category chat` for three communication and product playbooks. Change `--category web-design` to `--all` to install all **122** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. For repeatable installs, pin a reviewed commit or release tag in place of `main`. See the [changelog](CHANGELOG.md) for version history.
 
 ![Terminal preview: Open Agent Skills reports an edited local skill without overwriting it](docs/install-check.svg)
 
@@ -22,10 +22,14 @@ Use the same npx prefix before the commands below; these short forms assume the 
 | `open-agent-skills add --category chat` | Install everyday chat, Indian/global context, and product/business coaching. |
 | `open-agent-skills list --category backend` | Find the 12 backend skills, their categories and descriptions. |
 | `open-agent-skills list --search graphql` | Search names and descriptions without using an external service. |
+| `open-agent-skills list --category backend --json` | Emit a JSON array of skill names, categories, and descriptions for scripts. |
+| `open-agent-skills --version` | Print the installed package version. |
 | `open-agent-skills print queue-worker-reliability` | Copy one concise playbook into a normal chat. |
 | `open-agent-skills add --all --target claude` | Install all bundled playbooks into the current project's Claude Code skill folders. |
 | `open-agent-skills check --category security` | Read-only check of the 12 default-target files; 0 exact match, 1 missing or changed, 2 blocked path or bad arguments. |
 | `open-agent-skills export --category frontend` | Write review copies as AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules and CHAT.md in an isolated exports folder. |
+
+`list --json` writes only the JSON array to stdout. It exits 0 for matches, 1 with `[]` for no matches, and 2 for invalid input (details on stderr).
 
 Prefer a specific playbook or domain pack over pasting the complete catalog into every prompt. To generate a business-site brief, start with `business-web-design` and `auto-seo-and-pages`: brand-authorized typography, semantic metadata, supporting route scaffolds and evidence gates before publication. For a bakery or consumer label, choose `creative-brand-design` instead. Playbooks give guidance; they don't publish pages, draft verified legal policies from guesses, or override a host's instructions.
 
