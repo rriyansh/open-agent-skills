@@ -107,3 +107,32 @@ test('stdio MCP handshake, catalog, valid reads and rejected arbitrary paths', (
   assert.match(read.result.content[0].text, /name: principal-engineer/);
   assert.equal(invalid.error.code, -32602);
 });
+
+test('check reports matches, missing files, and local edits without writing', t => {
+  const dir = workspace(t);
+  const initial = run('check', '--root', dir);
+  assert.equal(initial.status, 1);
+  assert.match(initial.stdout, /Missing .*truthful-mentor/);
+  assert.equal(existsSync(join(dir, '.agents')), false);
+
+  const flags = ['--target', 'claude', '--root', dir];
+  assert.equal(run('add', 'truthful-mentor', ...flags).status, 0);
+  const matched = run('check', 'truthful-mentor', ...flags);
+  assert.equal(matched.status, 0);
+  assert.match(matched.stdout, /OK .*truthful-mentor/);
+  const path = join(dir, '.claude', 'skills', 'truthful-mentor', 'SKILL.md');
+  writeFileSync(path, 'my project policy');
+  const drifted = run('check', ...flags);
+  assert.equal(drifted.status, 1);
+  assert.match(drifted.stdout, /Changed .*truthful-mentor/);
+  assert.match(drifted.stdout, /Missing .*principal-engineer/);
+  assert.equal(readFileSync(path, 'utf8'), 'my project policy');
+  assert.equal(run('check', '../outside', ...flags).status, 2);
+});
+test('check refuses symlink parents', { skip: process.platform === 'win32' }, t => {
+  const dir = workspace(t);
+  const other = workspace(t);
+  symlinkSync(other, join(dir, '.agents'), 'dir');
+  assert.equal(run('check', '--root', dir).status, 2);
+  assert.equal(existsSync(join(other, 'skills')), false);
+});

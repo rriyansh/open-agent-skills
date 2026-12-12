@@ -1,57 +1,87 @@
 # Open Agent Skills
 
-Three portable, reviewed AI-agent instruction modules and a key-free Node.js CLI to install, print, or export them. Nothing runs in the background. The optional local MCP server only exposes the bundled catalog.
+**Give your coding agent a playbook, not a pep talk.** Three project-scoped instructions help an agent challenge weak plans, trace real contracts, and verify the code it ships.
 
-| Module | What it helps with |
-| --- | --- |
-| [Truthful Mentor](skills/truthful-mentor/SKILL.md) | Test assumptions, distinguish facts from guesses, and ask before consequential builds. |
-| [Principal Engineer](skills/principal-engineer/SKILL.md) | Trace real entry points and data contracts; make surgical, verified changes. |
-| [Realtime Workflow](skills/realtime-workflow/SKILL.md) | Finish authorized work in observable steps with honest progress and evidence. |
+![Terminal preview: Open Agent Skills reports an edited local skill without overwriting it](docs/install-check.svg)
 
-## Quickstart
+## Try it in 30 seconds
 
-Use Node.js 22 or newer. The npm package has no runtime dependencies. These commands install from GitHub source, **not the npm registry**:
+From your project directory with **Node.js 22+**, run the source installer:
 
 ```sh
-npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills list
-npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills init
-npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add truthful-mentor --target claude
+npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add principal-engineer
 ```
 
-Pin a tag or commit you reviewed in place of `main`. `--yes` tells npm to acquire the named package; it does not approve any agent action. Online package acquisition needs npm's and GitHub's network access. Running the installed CLI thereafter needs no network, API key, or service.
+This writes one file: `.agents/skills/principal-engineer/SKILL.md`. To install for Claude Code, add `--target claude`; for Cursor, use `--target cursor`. Fresh package acquisition needs internet and may take longer than 30 seconds. For repeatable installs, replace `main` with a reviewed commit. This is Git-source `npx`, not an npm registry package.
+
+Try this in a supported host: “Use principal-engineer. Trace the failing request from the UI through validation and the handler. Show the first contract mismatch before proposing a patch.”
+
+## What actually changes
+
+The examples are short, illustrative responses, not transcripts or benchmark claims.
+
+| Without a playbook | With a playbook |
+| --- | --- |
+| “Sure, I'll add a queue.” | “Not yet. First measure whether wait time or execution time causes missed deadlines. If work is slow, a queue won't fix the bottleneck. What deadline are jobs missing?” |
+| “The timeout needs a bigger number.” | “The API contract is seconds; the UI passes it through as milliseconds. Normalize once in the adapter. Add a one-second boundary test and a cancellation check.” |
+| “Build fixed and ready.” | “The build passed locally. The hosted Windows job failed before tests because the fixture assumes POSIX paths. Main is unchanged.” |
+
+| Playbook | When to use |
+| --- | --- |
+| [Truthful Mentor](skills/truthful-mentor/SKILL.md) | Challenge an architectural assumption, product bet, or shortcut before committing to it. |
+| [Principal Engineer](skills/principal-engineer/SKILL.md) | Trace an end-to-end contract and review every changed line for correctness, defensive risks, and workflow regressions. |
+| [Realtime Workflow](skills/realtime-workflow/SKILL.md) | Deliver in reversible steps; distinguish local tests, exact-head CI, merge, release, and live deployment. |
+
+## Supported install formats
+
+| Host | This project writes | How to use it |
+| --- | --- | --- |
+| Codex | `.agents/skills/NAME/SKILL.md` (default; `--target agents`) | Discover and invoke from the project. |
+| Claude Code | `.claude/skills/NAME/SKILL.md` (`--target claude`) | Discover and invoke from the project. |
+| Gemini CLI | `.gemini/skills/NAME/SKILL.md` (`--target gemini`) | Confirm with `/skills list`. |
+| Cursor | `.cursor/rules/NAME.mdc` (`--target cursor`) | Apply the rule explicitly; it isn't always-on. |
+| Windsurf, Cline, ChatGPT, and other chat surfaces | **Paste-only in this release** | Use `print SKILL`, then review and paste the text. No native install or account changes are made for these hosts. |
+
+Compatibility means the CLI writes the documented format. Automated tests validate the files and commands, not activation in each commercial client. See [host documentation and optional MCP setup](docs/compatibility.md).
+
+## CLI reference
+
+Use the same source `npx` prefix from the quickstart, or run the built CLI from a checkout.
 
 | Command | Result |
 | --- | --- |
-| `init [--root DIR]` | Writes a guide under `.open-agent-skills/`; never activates a skill. |
-| `list` | Lists available bundled names. |
-| `print SKILL` | Prints the Markdown body for copy-and-paste. |
-| `add SKILL [--target TARGET] [--root DIR]` | Installs one instruction file for a selected project target (default `agents`). |
-| `export [--root DIR]` | Writes reviewed copies under `.open-agent-skills/exports/`: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, and `CHAT.md`. |
+| `init [--root DIR]` | Writes a local usage guide. Doesn't activate a skill. |
+| `list` / `print SKILL` | Lists bundled skills or prints a single playbook body for paste-only use. |
+| `add SKILL [--target TARGET] [--root DIR]` | Creates one target file. An identical existing file is a no-op; a customized file is not overwritten. |
+| `check [SKILL] [--target TARGET] [--root DIR]` | Reports `OK`, `Missing`, or `Changed` for one or all bundled skills; writes nothing. |
+| `export [--root DIR]` | Creates review copies under `.open-agent-skills/exports/`: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, and `CHAT.md`. |
 
-A differing existing file is never silently replaced. Repeating the same installation is safe. Use your own diff review when updating a customized file.
+`check` returns **0** for all exact matches, **1** for a missing or changed file, and **2** for invalid input or blocked paths. “Changed” can mean an intentional edit. Review it rather than trying to force an overwrite. Other commands return **0** for success or **2** for an error.
 
-## Pick a target
+## Architecture and safety
 
-| Target | Output | Typical use |
-| --- | --- | --- |
-| `agents` | `.agents/skills/NAME/SKILL.md` | Project-scoped Agent Skills hosts, including Codex. |
-| `claude` | `.claude/skills/NAME/SKILL.md` | Claude Code project skill. |
-| `gemini` | `.gemini/skills/NAME/SKILL.md` | Gemini CLI project skill. |
-| `cursor` | `.cursor/rules/NAME.mdc` | Optional project rule, not an always-on rule. |
+```text
+Bundled SKILL.md catalog
+    ├── CLI argument checks → host adapter → read-only check / exclusive file create
+    ├── print/export → reviewed Markdown copies
+    └── optional MCP stdio → list/read bundled catalog only
+```
 
-Host support and permissions vary, so check the host's installed version and reload or discover the skill if necessary. For Windsurf, Cline, ordinary chat, or another host, use `print` to paste a single module or review the exported files before adopting the host's own format. The legacy `.cursorrules` export is a compatibility copy, not the preferred Cursor installation. Text cannot grant tool permissions or force host compliance. [Client and plugin guide](docs/compatibility.md).
+The CLI has no runtime dependencies. Fixed, local adapters select output paths from bundled names. Installs reject nested symlinks and conflicting files, and use exclusive creation. Run only in a trusted workspace; these checks aren't a sandbox for hostile concurrent filesystem activity. The optional MCP server is explicitly configured by the user, does not execute commands, and never reads arbitrary project files.
 
-## Development
+Playbooks guide decisions; they don't grant tool permissions or guarantee safe, correct output. Verify real actions separately.
+
+## Develop and verify
 
 ```sh
 git clone https://github.com/rriyansh/open-agent-skills.git
 cd open-agent-skills
 npm ci --ignore-scripts
 npm test
-node dist/cli.js list
+node dist/cli.js check --root .
 npm pack
 ```
 
-See [contributing](CONTRIBUTING.md). The CLI validates bundled names and targets, derives destination paths locally, refuses nested symlinks, and uses exclusive writes. It isn't a sandbox for hostile processes modifying a workspace concurrently; only run it in a workspace you trust.
+The example `check` returns **1** on a clean checkout until you install the skills. CI builds TypeScript, runs behavioral tests, and launches the package through npm's actual bin shim on Linux, macOS, and Windows.
 
-[MIT License](LICENSE).
+[Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

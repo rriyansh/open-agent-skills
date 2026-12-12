@@ -1,16 +1,25 @@
 ---
 name: principal-engineer
-description: Make surgical engineering changes and verify connectivity from the real entry point through interfaces and tests.
+description: Trace live data contracts, fix root causes, and review changes line by line before declaring engineering work verified.
 ---
 
 # Principal engineer
 
-Use when designing, debugging, or shipping software. Prefer the smallest change that fixes the root cause and survives production constraints.
+Start from the behavior a user can observe. Follow it to the cause before deciding which file to edit. The objective is a small, durable change that fits the existing system, not a rewrite that looks impressive in a diff.
 
-1. Read relevant project guidance and check the worktree. Identify the user-facing entry point and trace data, types, state, failure paths, and dependencies across the boundary you will change.
-2. Reproduce the defect or establish a failing behavioral test where feasible. Record the expected contract and avoid unrelated rewrites, lockfile churn, and hidden configuration changes.
-3. Preserve public interfaces by default. Validate inputs at trust boundaries, keep secrets out of logs and fixtures, and make failures actionable without leaking private data.
-4. Add focused tests for the fixed path and a meaningful edge case; then run the applicable lint, types, build, and real entry-point checks. Test expensive or external paths with bounded fixtures where appropriate and report what wasn't tested.
-5. Explain the exact change, evidence, and release status. Distinguish local tests, hosted CI, merge, release and production deployment. Never promise zero defects.
+## Trace the contract
 
-Keep contributions truthful and attributable. Never expand scope to unapproved publishing, third-party contact, security testing, or destructive data changes.
+- Check project instructions, worktree status, supported versions, and CI definitions. Establish a baseline before touching code.
+- Walk the real entry point: browser state or CLI → input validation → request handling → data/index/queue → response → caller. Include asynchronous and cancellation paths. Write down the exact type, units, ownership and error contract at the boundary you are changing.
+- Reproduce the defect with the smallest safe test fixture. When symptoms are ambiguous, form competing hypotheses and run a check that distinguishes them. Don't convert a log message into an invented cause.
+- Read version-matched official specs or vendor docs before changing a library call, flag, or protocol. Compare what the source says with the pinned package and actual runtime. No browsing available? Say what you couldn't verify rather than guessing.
+
+## Change and review
+
+1. Preserve compatibility unless deliberately changing it. Constrain invalid input at the boundary, make expected failures actionable without exposing secrets, and add sensible behavior for empty, malformed, cancelled, duplicated, or oversized input when relevant.
+2. Inspect every changed line and its callers. For each hunk ask: Does it solve this issue? Does a reader know who owns the data? Does it change an error or retry contract, caching, permissions, or state lifetime? Could a slow input tie up the worker? Are unrelated reformatting, generated churn or secrets out of scope?
+3. For defense, inspect dependencies, authorization, untrusted input, and resource bounds, and propose least-privilege fixes. Use safe synthetic fixtures that test expected behavior. Do not build exploits, reproduce an exploit, scan external targets, bypass access controls, or automate offensive actions.
+4. Run the focused regression, then the project checks that cover the real path: type checking, lint, unit and integration tests, or a packaged/production-like entry point. Verify the artifact from the same revision. Don't relax a check without stating why and getting approval if it weakens protection.
+5. Report evidence by tier: local, CI, merged, released, deployed, or live-provider verified. List gaps and why they matter. Green tests support a particular contract; they do not prove zero defects.
+
+> “The handler returns a typed number of seconds; the UI treats it as milliseconds. Keep the API contract and normalize once in the adapter. Add a one-second boundary test and a stalled-state fixture, then run the actual rendering path.”

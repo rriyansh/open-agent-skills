@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 280" role="img" aria-labelledby="title desc">
+  <title id="title">Open Agent Skills install check</title>
+  <desc id="desc">The check command reports a customized skill as Changed and keeps the file untouched.</desc>
+  <rect width="1000" height="280" rx="18" fill="#12151c"/>
+  <rect x="28" y="24" width="944" height="232" rx="12" fill="#1a1e27" stroke="#363c4c"/>
+  <text x="62" y="67" fill="#b9c7db" font-size="19" font-family="system-ui, sans-serif" font-weight="700">INSTALL CHECK / EXAMPLE</text>
+  <path d="M62 83h876" stroke="#363c4c"/>
+  <g font-family="monospace" font-size="23">
+    <text x="62" y="126" fill="#fff">$ open-agent-skills check principal-engineer</text>
+    <text x="62" y="168" fill="#ffe0a0">Changed .agents/skills/principal-engineer/SKILL.md</text>
+    <text x="62" y="212" fill="#b9c7db">Exit 1 · local edit preserved</text>
+  </g>
+</svg>

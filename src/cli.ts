@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { body, names, skill, skillName } from './catalog.js';
 import type { SkillName } from './catalog.js';
-import { apply } from './files.js';
+import { apply, check } from './files.js';
 
 const targets = ['agents', 'claude', 'cursor', 'gemini'] as const;
 type Target = typeof targets[number];
@@ -12,6 +12,7 @@ Usage:
   open-agent-skills list
   open-agent-skills print SKILL
   open-agent-skills add SKILL [--target agents|claude|cursor|gemini] [--root DIR]
+  open-agent-skills check [SKILL] [--target agents|claude|cursor|gemini] [--root DIR]
   open-agent-skills export [--root DIR]
 
 No downloads, credentials, shell execution, or automatic overwrites.`;
@@ -59,9 +60,9 @@ function args(argv: readonly string[]) {
       throw new Error('Unknown option: ' + token);
     } else if (token !== undefined) positional.push(token);
   }
-  if (used.has('--target') && command !== 'add') throw new Error('--target is only accepted by add');
-  if (used.has('--root') && !['add', 'init', 'export'].includes(command ?? '')) {
-    throw new Error('--root is only accepted by add, init and export');
+  if (used.has('--target') && !['add', 'check'].includes(command ?? '')) throw new Error('--target is only accepted by add and check');
+  if (used.has('--root') && !['add', 'check', 'init', 'export'].includes(command ?? '')) {
+    throw new Error('--root is only accepted by add, check, init and export');
   }
   return { command, positional, root, target };
 }
@@ -69,7 +70,9 @@ function args(argv: readonly string[]) {
 try {
   const { command, positional, root, target } = args(process.argv.slice(2));
   const expected = command === 'add' || command === 'print' ? 1 : 0;
-  if (positional.length !== expected) throw new Error('Wrong number of arguments; run --help');
+  if (command === 'check' ? positional.length > 1 : positional.length !== expected) {
+    throw new Error('Wrong number of arguments; run --help');
+  }
   switch (command) {
     case undefined:
     case '--help':
@@ -91,6 +94,13 @@ try {
     case 'add':
       for (const line of apply(root, [dest(skillName(positional[0]), target)])) console.log(line);
       break;
+    case 'check': {
+      const selected = positional.length ? [skillName(positional[0])] : names;
+      const results = check(root, selected.map(name => dest(name, target)));
+      for (const { path, status } of results) console.log(status + ' ' + path);
+      if (results.some(result => result.status !== 'OK')) process.exitCode = 1;
+      break;
+    }
     case 'export':
       for (const line of apply(root, exportsForHost())) console.log(line);
       break;
