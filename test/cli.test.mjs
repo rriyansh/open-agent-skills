@@ -31,6 +31,41 @@ test('list exposes 122 unique skills and still prints the three original modules
     assert.equal(result.stderr, '');
   }
 });
+test('version matches the package and lockfile', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const lock = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'));
+  assert.equal(lock.version, manifest.version);
+  assert.equal(lock.packages[''].version, manifest.version);
+  const result = run('--version');
+  assert.equal(result.status, 0);
+  assert.equal(result.stdout.trim(), manifest.version);
+});
+
+test('JSON catalog is ordered, filterable, and distinguishes no results from usage errors', () => {
+  const all = run('list', '--json');
+  assert.equal(all.status, 0);
+  const catalog = JSON.parse(all.stdout);
+  assert.deepEqual(catalog.map(entry => entry.name), run('list').stdout.trim().split('\n'));
+  assert.ok(catalog.every(entry => typeof entry.description === 'string' && entry.description.length > 0));
+
+  const filtered = run('list', '--json', '--category', 'backend', '--search', 'GraphQL');
+  assert.equal(filtered.status, 0);
+  const matches = JSON.parse(filtered.stdout);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].name, 'graphql-api-contract');
+  assert.equal(matches[0].category, 'backend');
+
+  const none = run('list', '--json', '--search', 'this-skill-does-not-exist');
+  assert.equal(none.status, 1);
+  assert.deepEqual(JSON.parse(none.stdout), []);
+  for (const args of [
+    ['list', '--search', '  '],
+    ['list', '--json', '--json'],
+    ['check', '--json'],
+    ['--version', 'extra'],
+  ]) assert.equal(run(...args).status, 2);
+});
+
 test('init only writes a workspace guide and is idempotent', t => {
   const dir = workspace(t);
   assert.match(run('init', '--root', dir).stdout, /Wrote/);
