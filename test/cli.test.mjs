@@ -16,12 +16,14 @@ function workspace(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
-test('list and print expose all three real modules without loading project files', () => {
+test('list exposes 111 unique skills and still prints the three original modules', () => {
   const index = run('list');
   assert.equal(index.status, 0);
   const names = index.stdout.trim().split('\n');
-  assert.deepEqual(names, ['truthful-mentor', 'principal-engineer', 'realtime-workflow']);
-  for (const name of names) {
+  assert.equal(names.length, 111);
+  assert.equal(new Set(names).size, 111);
+  assert.deepEqual(names.slice(0, 3), ['truthful-mentor', 'principal-engineer', 'realtime-workflow']);
+  for (const name of names.slice(0, 3)) {
     const result = run('print', name);
     assert.equal(result.status, 0);
     assert.match(result.stdout, /^# /);
@@ -135,4 +137,58 @@ test('check refuses symlink parents', { skip: process.platform === 'win32' }, t 
   symlinkSync(other, join(dir, '.agents'), 'dir');
   assert.equal(run('check', '--root', dir).status, 2);
   assert.equal(existsSync(join(other, 'skills')), false);
+});
+
+test('specialist categories have concrete and distinct rules, tests and examples', () => {
+  const categories = ['ai-engineering', 'backend', 'devops-testing', 'frontend', 'memory', 'security',
+    'seo-compliance', 'web-design', 'workflow-efficiency'];
+  const examples = new Set();
+  for (const category of categories) {
+    const names = run('list', '--category', category).stdout.trim().split('\n').map(line => line.split('\t')[0]);
+    assert.equal(names.length, 12, category);
+    for (const name of names) {
+      const source = readFileSync(new URL('../skills/' + category + '/' + name + '/SKILL.md', import.meta.url), 'utf8');
+      assert.match(source, /## Rules[\s\S]+## Anti-pattern[\s\S]+## Verify[\s\S]+## Example/);
+      const example = source.split('## Example')[1].trim();
+      assert.ok(example.length > 50, name);
+      assert.ok(!examples.has(example), name);
+      examples.add(example);
+    }
+  }
+  assert.equal(examples.size, 108);
+  assert.match(run('list', '--search', 'graphql').stdout, /graphql-api-contract/);
+  assert.equal(run('list', '--search', 'nomatches1234').status, 1);
+  assert.equal(run('list', '--category', '../outside').status, 2);
+});
+test('batch add installs all 111 skills and category check is read-only', t => {
+  const dir = workspace(t);
+  const add = run('add', '--all', '--root', dir);
+  assert.equal(add.status, 0, add.stderr);
+  assert.equal(add.stdout.trim().split('\n').length, 111);
+  assert.equal(run('check', '--root', dir).status, 0);
+  const subset = workspace(t);
+  const command = ['--category', 'web-design', '--target', 'claude', '--root', subset];
+  const missing = run('check', ...command);
+  assert.equal(missing.status, 1);
+  assert.equal(existsSync(join(subset, '.claude')), false);
+  assert.equal(run('add', ...command).stdout.trim().split('\n').length, 12);
+  assert.equal(run('check', ...command).status, 0);
+  const conflict = run('add', '--category', 'web-design', '--all', '--root', dir);
+  assert.equal(conflict.status, 2);
+});
+test('memory is disabled by default and approved notes persist between invocations', t => {
+  const dir = workspace(t);
+  const record = (note) => spawnSync(process.execPath, [executable, 'memory', 'record', 'decision', '--root', dir], { encoding: 'utf8', input: note, timeout: 10_000 });
+  assert.equal(record('Use a fixture.').status, 2);
+  assert.equal(existsSync(join(dir, '.openagent')), false);
+  assert.equal(run('memory', 'init', '--root', dir).status, 0);
+  assert.match(run('memory', 'list', '--root', dir).stdout, /No saved notes/);
+  assert.equal(record('Use SQLite until concurrent writes need a server.').status, 0);
+  assert.match(record('Use SQLite until concurrent writes need a server.').stdout, /Unchanged/);
+  const note = run('memory', 'list', '--root', dir).stdout.trim();
+  assert.match(note, /^decision-[a-f0-9]{16}\.md$/);
+  assert.match(run('memory', 'read', note, '--root', dir).stdout, /SQLite/);
+  assert.equal(record('password: not-a-real-password').status, 2);
+  assert.equal(record('x'.repeat(4097)).status, 2);
+  assert.equal(run('memory', 'read', '../outside', '--root', dir).status, 2);
 });
