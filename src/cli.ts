@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readFileSync } from 'node:fs';
 import { body, categoryOf, descriptionOf, matching, names, skill, skillName } from './catalog.js';
 import type { SkillName } from './catalog.js';
 import { apply, check } from './files.js';
@@ -10,7 +11,8 @@ const help = `Open Agent Skills
 
 Usage:
   open-agent-skills init [--root DIR]
-  open-agent-skills list [--category CATEGORY] [--search TERM]
+  open-agent-skills --version
+  open-agent-skills list [--category CATEGORY] [--search TERM] [--json]
   open-agent-skills print SKILL
   open-agent-skills add SKILL|--all|--category CATEGORY [--target agents|claude|cursor|gemini] [--root DIR]
   open-agent-skills check [SKILL|--category CATEGORY] [--target agents|claude|cursor|gemini] [--root DIR]
@@ -52,17 +54,21 @@ function args(argv: readonly string[]) {
   let category: string | undefined;
   let search: string | undefined;
   let all = false;
+  let json = false;
   const used = new Set<string>();
   for (let i = 1; i < argv.length; i++) {
     const token = argv[i];
     if (token === '--all') {
       if (all) throw new Error('Repeated option: --all');
       all = true;
+    } else if (token === '--json') {
+      if (json) throw new Error('Repeated option: --json');
+      json = true;
     } else if (token && ['--root', '--target', '--category', '--search'].includes(token)) {
       if (used.has(token)) throw new Error('Repeated option: ' + token);
       used.add(token);
       const value = argv[++i];
-      if (!value || value.startsWith('--')) throw new Error('Missing value for ' + token);
+      if (!value?.trim() || value.startsWith('--')) throw new Error('Missing value for ' + token);
       if (token === '--root') root = value;
       else if (token === '--target') target = targetName(value);
       else if (token === '--category') category = value;
@@ -76,13 +82,14 @@ function args(argv: readonly string[]) {
   if (used.has('--root') && !['add', 'check', 'init', 'export', 'memory'].includes(name)) throw new Error('--root is not accepted by ' + name);
   if (category && !['list', 'add', 'check', 'export'].includes(name)) throw new Error('--category is not accepted by ' + name);
   if (search && command !== 'list') throw new Error('--search is only accepted by list');
+  if (json && command !== 'list') throw new Error('--json is only accepted by list');
   if (all && command !== 'add') throw new Error('--all is only accepted by add');
   if ((category && all) || ((category || all) && positional.length)) throw new Error('Choose a single skill selection');
-  return { command, positional, root, target, category, search, all };
+  return { command, positional, root, target, category, search, all, json };
 }
 
 try {
-  const { command, positional, root, target, category, search, all } = args(process.argv.slice(2));
+  const { command, positional, root, target, category, search, all, json } = args(process.argv.slice(2));
   const expected = command === 'add' && !category && !all || command === 'print' ? 1 : 0;
   if (command === 'check' || command === 'memory' ? positional.length > (command === 'memory' ? 2 : 1) : positional.length !== expected) {
     throw new Error('Wrong number of arguments; run --help');
@@ -93,9 +100,20 @@ try {
     case '-h':
       console.log(help);
       break;
+    case '--version': {
+      const info = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version?: unknown };
+      if (typeof info.version !== 'string') throw new Error('Invalid installed package version');
+      console.log(info.version);
+      break;
+    }
     case 'list': {
       const selected = matching(category, search);
-      for (const name of selected) console.log(category || search ? name + '\t' + categoryOf(name) + '\t' + descriptionOf(name) : name);
+      if (json) console.log(JSON.stringify(selected.map(name => ({
+        name, category: categoryOf(name), description: descriptionOf(name),
+      }))));
+      else {
+        for (const name of selected) console.log(category || search ? name + '\t' + categoryOf(name) + '\t' + descriptionOf(name) : name);
+      }
       if (selected.length === 0) process.exitCode = 1;
       break;
     }
