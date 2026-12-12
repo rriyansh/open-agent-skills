@@ -1,0 +1,21 @@
+{
+  "name": "open-agent-skills",
+  "version": "0.1.0",
+  "description": "Install and export reviewed, portable AI agent instructions without a key, service, or executable plugins.",
+  "type": "module",
+  "bin": { "open-agent-skills": "./dist/cli.js" },
+  "files": ["dist/*.js", "skills/*/SKILL.md", "docs/*.md", "plugins/*.json", "LICENSE"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.7",
+    "typescript": "5.9.3"
+  },
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/rriyansh/open-agent-skills.git" },
+  "keywords": ["agent-skills", "mcp", "codex", "claude-code", "cursor", "developer-tools"]
+}

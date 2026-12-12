@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "open-agent-skills": {
+      "command": "node",
+      "args": ["/absolute/path/to/open-agent-skills/dist/mcp.js"]
+    }
+  }
+}
