@@ -192,3 +192,10 @@ test('memory is disabled by default and approved notes persist between invocatio
   assert.equal(record('x'.repeat(4097)).status, 2);
   assert.equal(run('memory', 'read', '../outside', '--root', dir).status, 2);
 });
+
+test('catalog index links all skill markdown files', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  const links = [...readme.matchAll(/\]\((skills\/[^)]+\/SKILL\.md)\)/g)].map(match => match[1]);
+  assert.equal(new Set(links).size, 111);
+  for (const link of links) assert.ok(existsSync(new URL('../' + link, import.meta.url)), link);
+});
