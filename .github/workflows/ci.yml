@@ -36,7 +36,11 @@ jobs:
           package="file:$(cygpath -am "$RUNNER_TEMP/$archive" 2>/dev/null || printf '%s' "$RUNNER_TEMP/$archive")"
           npx --yes --package="$package" open-agent-skills list | grep -Fx principal-engineer
           npx --yes --package="$package" open-agent-skills init --root "$root"
-          npx --yes --package="$package" open-agent-skills add truthful-mentor --root "$root"
+          npx --yes --package="$package" open-agent-skills add --all --root "$root"
+          test "$(find "$root/.agents/skills" -name SKILL.md | wc -l | tr -d '[:space:]')" = 111
+          npx --yes --package="$package" open-agent-skills check --category security --root "$root"
+          npx --yes --package="$package" open-agent-skills memory init --root "$root"
+          printf '%s\n' 'Prefer recorded local fixture results.' | npx --yes --package="$package" open-agent-skills memory record preference --root "$root"
           npx --yes --package="$package" open-agent-skills check truthful-mentor --root "$root"
           npx --yes --package="$package" open-agent-skills export --root "$root"
           test -f "$root/.agents/skills/truthful-mentor/SKILL.md"

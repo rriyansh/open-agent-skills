@@ -4,7 +4,7 @@ import { names, skill, skillName } from './catalog.js';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const tools = [
-  { name: 'list_bundled_skills', description: 'List the three Markdown modules bundled with Open Agent Skills.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } },
+  { name: 'list_bundled_skills', description: 'List the Markdown modules bundled with Open Agent Skills.', inputSchema: { type: 'object', properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true } },
   { name: 'read_bundled_skill', description: 'Read the Markdown source of a bundled module. This never installs or activates instructions.', inputSchema: { type: 'object', properties: { name: { type: 'string', enum: names } }, required: ['name'], additionalProperties: false }, annotations: { readOnlyHint: true } },
 ];
 let ready = false;

@@ -1,22 +1,71 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
-export const names = ['truthful-mentor', 'principal-engineer', 'realtime-workflow'] as const;
-export type SkillName = typeof names[number];
+const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const root = new URL('../skills/', import.meta.url);
+const core = ['truthful-mentor', 'principal-engineer', 'realtime-workflow'];
+export type SkillName = string;
+type Entry = { name: SkillName; category: string; description: string; markdown: string; body: string };
+const entries = new Map<SkillName, Entry>();
+
+function load(name: string, category: string, directory: URL) {
+  if (!identifier.test(name) || entries.has(name)) throw new Error('Invalid or duplicate bundled skill: ' + name);
+  const markdown = readFileSync(new URL('SKILL.md', directory), 'utf8').replace(/\r\n/g, '\n');
+  const split = markdown.indexOf('\n---\n', 4);
+  const header = markdown.slice(4, split);
+  const declared = header.match(/^name: ([a-z0-9-]+)$/m)?.[1];
+  const rawDescription = header.match(/^description: (.+)$/m)?.[1];
+  if (!markdown.startsWith('---\n') || split < 0 || declared !== name || !rawDescription) {
+    throw new Error('Malformed bundled skill: ' + name);
+  }
+  const description: unknown = rawDescription.startsWith('"') ? JSON.parse(rawDescription) : rawDescription;
+  if (typeof description !== 'string' || !description.length) {
+    throw new Error('Malformed bundled description: ' + name);
+  }
+  entries.set(name, { name, category, description, markdown, body: markdown.slice(split + 5).trimStart() });
+}
+
+for (const name of core) load(name, 'core', new URL(name + '/', root));
+for (const category of readdirSync(root, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+  if (!category.isDirectory() || core.includes(category.name) || !identifier.test(category.name)) continue;
+  const directory = new URL(category.name + '/', root);
+  for (const entry of readdirSync(directory, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+    if (entry.isDirectory()) load(entry.name, category.name, new URL(entry.name + '/', directory));
+  }
+}
+export const names = [...entries.keys()];
+export const categories = [...new Set([...entries.values()].map(entry => entry.category))];
 
 export function skillName(input: string | undefined): SkillName {
-  if (!input || !(names as readonly string[]).includes(input)) {
-    throw new Error('Choose a bundled skill: ' + names.join(', '));
+  if (!input || !entries.has(input)) throw new Error('Unknown bundled skill; run list or list --search TERM');
+  return input;
+}
+
+function find(name: SkillName): Entry {
+  const result = entries.get(name);
+  if (!result) throw new Error('Unknown bundled skill');
+  return result;
+}
+
+export function matching(category?: string, search?: string): SkillName[] {
+  if (category && !categories.includes(category)) {
+    throw new Error('Unknown category; choose ' + categories.join(', '));
   }
-  return input as SkillName;
+  const term = search?.toLowerCase().trim();
+  return [...entries.values()].filter(entry =>
+    (!category || entry.category === category) &&
+    (!term || (entry.name + ' ' + entry.description).toLowerCase().includes(term))
+  ).map(entry => entry.name);
 }
 
+export function categoryOf(name: SkillName): string {
+  return find(name).category;
+}
+export function descriptionOf(name: SkillName): string {
+  return find(name).description;
+}
 export function skill(name: SkillName): string {
-  return readFileSync(new URL('../skills/' + name + '/SKILL.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  return find(name).markdown;
 }
-
 export function body(name: SkillName): string {
-  const contents = skill(name);
-  const split = contents.indexOf('\n---\n', 4);
-  if (!contents.startsWith('---\n') || split === -1) throw new Error('Malformed bundled skill: ' + name);
-  return contents.slice(split + 5).trimStart();
+  return find(name).body;
 }

@@ -1,87 +1,213 @@
 # Open Agent Skills
 
-**Give your coding agent a playbook, not a pep talk.** Three project-scoped instructions help an agent challenge weak plans, trace real contracts, and verify the code it ships.
+**111 local playbooks. Install one, a domain pack, or the full catalog without replacing your existing instructions.**
+
+From a project with Node.js 22 or newer:
+
+```sh
+npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add --category web-design
+```
+
+Change `--category web-design` to `--all` to install all **111** skills, or to `business-web-design` for one playbook. This is a Git-source npm command, not a registry publication. First use downloads the reviewed source and build dependencies; cold setup time depends on your network. Pin a commit you have reviewed in place of `main` for repeatable installs.
 
 ![Terminal preview: Open Agent Skills reports an edited local skill without overwriting it](docs/install-check.svg)
 
-## Try it in 30 seconds
+## Find the right playbook
 
-From your project directory with **Node.js 22+**, run the source installer:
+Use the same npx prefix before the commands below; these short forms assume the program is already on PATH.
 
-```sh
-npx --yes --package='git+https://github.com/rriyansh/open-agent-skills.git#main' open-agent-skills add principal-engineer
-```
-
-This writes one file: `.agents/skills/principal-engineer/SKILL.md`. To install for Claude Code, add `--target claude`; for Cursor, use `--target cursor`. Fresh package acquisition needs internet and may take longer than 30 seconds. For repeatable installs, replace `main` with a reviewed commit. This is Git-source `npx`, not an npm registry package.
-
-Try this in a supported host: “Use principal-engineer. Trace the failing request from the UI through validation and the handler. Show the first contract mismatch before proposing a patch.”
-
-## What actually changes
-
-The examples are short, illustrative responses, not transcripts or benchmark claims.
-
-| Without a playbook | With a playbook |
+| Example | Result |
 | --- | --- |
-| “Sure, I'll add a queue.” | “Not yet. First measure whether wait time or execution time causes missed deadlines. If work is slow, a queue won't fix the bottleneck. What deadline are jobs missing?” |
-| “The timeout needs a bigger number.” | “The API contract is seconds; the UI passes it through as milliseconds. Normalize once in the adapter. Add a one-second boundary test and a cancellation check.” |
-| “Build fixed and ready.” | “The build passed locally. The hosted Windows job failed before tests because the fixture assumes POSIX paths. Main is unchanged.” |
+| `open-agent-skills list --category backend` | Find the 12 backend skills, their categories and descriptions. |
+| `open-agent-skills list --search graphql` | Search names and descriptions without using an external service. |
+| `open-agent-skills print queue-worker-reliability` | Copy one concise playbook into a normal chat. |
+| `open-agent-skills add --all --target claude` | Install all bundled playbooks into the current project's Claude Code skill folders. |
+| `open-agent-skills check --category security` | Read-only check of the 12 default-target files; 0 exact match, 1 missing or changed, 2 blocked path or bad arguments. |
+| `open-agent-skills export --category frontend` | Write review copies as AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules and CHAT.md in an isolated exports folder. |
 
-| Playbook | When to use |
-| --- | --- |
-| [Truthful Mentor](skills/truthful-mentor/SKILL.md) | Challenge an architectural assumption, product bet, or shortcut before committing to it. |
-| [Principal Engineer](skills/principal-engineer/SKILL.md) | Trace an end-to-end contract and review every changed line for correctness, defensive risks, and workflow regressions. |
-| [Realtime Workflow](skills/realtime-workflow/SKILL.md) | Deliver in reversible steps; distinguish local tests, exact-head CI, merge, release, and live deployment. |
+Prefer a specific playbook or domain pack over pasting the complete catalog into every prompt. To generate a business-site brief, start with `business-web-design` and `auto-seo-and-pages`: brand-authorized typography, semantic metadata, supporting route scaffolds and evidence gates before publication. For a bakery or consumer label, choose `creative-brand-design` instead. Playbooks give guidance; they don't publish pages, draft verified legal policies from guesses, or override a host's instructions.
 
 ## Supported install formats
 
-| Host | This project writes | How to use it |
+| Host | Target | Destination in the selected root |
 | --- | --- | --- |
-| Codex | `.agents/skills/NAME/SKILL.md` (default; `--target agents`) | Discover and invoke from the project. |
-| Claude Code | `.claude/skills/NAME/SKILL.md` (`--target claude`) | Discover and invoke from the project. |
-| Gemini CLI | `.gemini/skills/NAME/SKILL.md` (`--target gemini`) | Confirm with `/skills list`. |
-| Cursor | `.cursor/rules/NAME.mdc` (`--target cursor`) | Apply the rule explicitly; it isn't always-on. |
-| Windsurf, Cline, ChatGPT, and other chat surfaces | **Paste-only in this release** | Use `print SKILL`, then review and paste the text. No native install or account changes are made for these hosts. |
+| Codex | `agents` (default) | `.agents/skills/NAME/SKILL.md` |
+| Claude Code | `claude` | `.claude/skills/NAME/SKILL.md` |
+| Gemini CLI | `gemini` | `.gemini/skills/NAME/SKILL.md` |
+| Cursor | `cursor` | `.cursor/rules/NAME.mdc`, manual rather than always-on |
+| Windsurf, Cline, ChatGPT and other chat surfaces | Paste-only support here | Run `print SKILL`, review and paste. |
 
-Compatibility means the CLI writes the documented format. Automated tests validate the files and commands, not activation in each commercial client. See [host documentation and optional MCP setup](docs/compatibility.md).
+Use `--root DIR` to select an **existing** workspace. For a supported client whose official documentation defines global discovery under your home directory, you can explicitly pass `--root "$HOME"`. Check your installed client and its documented locations first; the installer does not silently target global settings. Tests verify file formats and installer behavior, not native activation in every host. [Compatibility and local MCP catalog](docs/compatibility.md).
 
-## CLI reference
+## Opt-in project memory
 
-Use the same source `npx` prefix from the quickstart, or run the built CLI from a checkout.
-
-| Command | Result |
-| --- | --- |
-| `init [--root DIR]` | Writes a local usage guide. Doesn't activate a skill. |
-| `list` / `print SKILL` | Lists bundled skills or prints a single playbook body for paste-only use. |
-| `add SKILL [--target TARGET] [--root DIR]` | Creates one target file. An identical existing file is a no-op; a customized file is not overwritten. |
-| `check [SKILL] [--target TARGET] [--root DIR]` | Reports `OK`, `Missing`, or `Changed` for one or all bundled skills; writes nothing. |
-| `export [--root DIR]` | Creates review copies under `.open-agent-skills/exports/`: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, and `CHAT.md`. |
-
-`check` returns **0** for all exact matches, **1** for a missing or changed file, and **2** for invalid input or blocked paths. “Changed” can mean an intentional edit. Review it rather than trying to force an overwrite. Other commands return **0** for success or **2** for an error.
-
-## Architecture and safety
-
-```text
-Bundled SKILL.md catalog
-    ├── CLI argument checks → host adapter → read-only check / exclusive file create
-    ├── print/export → reviewed Markdown copies
-    └── optional MCP stdio → list/read bundled catalog only
-```
-
-The CLI has no runtime dependencies. Fixed, local adapters select output paths from bundled names. Installs reject nested symlinks and conflicting files, and use exclusive creation. Run only in a trusted workspace; these checks aren't a sandbox for hostile concurrent filesystem activity. The optional MCP server is explicitly configured by the user, does not execute commands, and never reads arbitrary project files.
-
-Playbooks guide decisions; they don't grant tool permissions or guarantee safe, correct output. Verify real actions separately.
-
-## Develop and verify
+Memory is off until you explicitly initialize the current workspace. It is plain local Markdown, not account memory and not automatic cloud sync:
 
 ```sh
-git clone https://github.com/rriyansh/open-agent-skills.git
-cd open-agent-skills
-npm ci --ignore-scripts
-npm test
-node dist/cli.js check --root .
-npm pack
+open-agent-skills memory init
+printf '%s\n' 'Use SQLite for the offline demo; revisit after measuring concurrent writers.' |
+  open-agent-skills memory record decision
+open-agent-skills memory list
+open-agent-skills memory read decision-REPLACE-WITH-LISTED-ID.md
 ```
 
-The example `check` returns **1** on a clean checkout until you install the skills. CI builds TypeScript, runs behavioral tests, and launches the package through npm's actual bin shim on Linux, macOS, and Windows.
+The four note kinds are `preference`, `brand`, `decision` and `fix`. Pass only a user-approved project fact on stdin. Use documented local notes only where your host has permission to read them. Do not pipe or persist credentials, private transcripts or personal records. The CLI rejects recognizable credential patterns as a backup, not a comprehensive detector. Add `.openagent/memory/` to the destination repository's ignore policy yourself; initialization intentionally does not alter your .gitignore. Remove the guide to disable operations or remove individual entries to forget them locally. Never read, write or paste memory into another workspace without checking scope and audience.
+
+## Safety and verification
+
+```text
+Versioned curated catalog → validated CLI selector → fixed local host adapter
+                          └→ optional MCP stdio tool: list/read bundled catalog
+Explicit memory opt-in → bounded note on stdin → local named Markdown entry
+```
+
+The CLI has no runtime dependencies or network requests. It uses preflight checks and exclusive creation, refuses conflicting files and nested symlinks, and never installs remote executable skills. Memory is project-local and requires explicit commands. Those are bounded behaviors, not an OS sandbox or OWASP certification; use trusted workspaces and review every change. The stdio plugin reads only packaged catalog files; it cannot access or modify memory.
+
+Build with `npm ci --ignore-scripts && npm test`; use `npm pack` to test the real installed binary. CI covers Node 22/24 on Linux and Node 24 on Windows and macOS. Full catalog count and links are checked in tests.
 
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+
+## Catalog index
+
+Search in this page or use `list --search TERM`. Each specialist playbook contains its own concrete rules, anti-pattern, verification and example.
+
+### Core (3)
+
+- [`truthful-mentor`](skills/truthful-mentor/SKILL.md)
+- [`principal-engineer`](skills/principal-engineer/SKILL.md)
+- [`realtime-workflow`](skills/realtime-workflow/SKILL.md)
+
+### ai-engineering (12)
+
+- [`bounded-structured-generation`](skills/ai-engineering/bounded-structured-generation/SKILL.md)
+- [`embeddings-and-reranking`](skills/ai-engineering/embeddings-and-reranking/SKILL.md)
+- [`evaluation-dataset-provenance`](skills/ai-engineering/evaluation-dataset-provenance/SKILL.md)
+- [`grounded-retrieval-answers`](skills/ai-engineering/grounded-retrieval-answers/SKILL.md)
+- [`local-model-discovery`](skills/ai-engineering/local-model-discovery/SKILL.md)
+- [`model-cost-and-quota-review`](skills/ai-engineering/model-cost-and-quota-review/SKILL.md)
+- [`model-fallback-observability`](skills/ai-engineering/model-fallback-observability/SKILL.md)
+- [`prompt-boundary-design`](skills/ai-engineering/prompt-boundary-design/SKILL.md)
+- [`provider-capability-matrix`](skills/ai-engineering/provider-capability-matrix/SKILL.md)
+- [`runtime-provider-credentials`](skills/ai-engineering/runtime-provider-credentials/SKILL.md)
+- [`streaming-response-contract`](skills/ai-engineering/streaming-response-contract/SKILL.md)
+- [`tool-permission-gates`](skills/ai-engineering/tool-permission-gates/SKILL.md)
+
+### backend (12)
+
+- [`cache-key-correctness`](skills/backend/cache-key-correctness/SKILL.md)
+- [`database-index-planning`](skills/backend/database-index-planning/SKILL.md)
+- [`graphql-api-contract`](skills/backend/graphql-api-contract/SKILL.md)
+- [`idempotent-mutations`](skills/backend/idempotent-mutations/SKILL.md)
+- [`pagination-stability`](skills/backend/pagination-stability/SKILL.md)
+- [`queue-worker-reliability`](skills/backend/queue-worker-reliability/SKILL.md)
+- [`rate-limit-budgets`](skills/backend/rate-limit-budgets/SKILL.md)
+- [`rest-api-contract`](skills/backend/rest-api-contract/SKILL.md)
+- [`safe-schema-migrations`](skills/backend/safe-schema-migrations/SKILL.md)
+- [`service-layer-boundaries`](skills/backend/service-layer-boundaries/SKILL.md)
+- [`strict-payload-validation`](skills/backend/strict-payload-validation/SKILL.md)
+- [`webhook-delivery-contract`](skills/backend/webhook-delivery-contract/SKILL.md)
+
+### devops-testing (12)
+
+- [`bounded-fixtures-and-benchmarks`](skills/devops-testing/bounded-fixtures-and-benchmarks/SKILL.md)
+- [`checks-before-merge`](skills/devops-testing/checks-before-merge/SKILL.md)
+- [`container-minimum-runtime`](skills/devops-testing/container-minimum-runtime/SKILL.md)
+- [`defensive-regression-testing`](skills/devops-testing/defensive-regression-testing/SKILL.md)
+- [`deployment-verification`](skills/devops-testing/deployment-verification/SKILL.md)
+- [`observability-signal-selection`](skills/devops-testing/observability-signal-selection/SKILL.md)
+- [`offline-and-live-test-separation`](skills/devops-testing/offline-and-live-test-separation/SKILL.md)
+- [`release-package-smoke`](skills/devops-testing/release-package-smoke/SKILL.md)
+- [`reproducible-ci-matrix`](skills/devops-testing/reproducible-ci-matrix/SKILL.md)
+- [`rollbacks-and-feature-flags`](skills/devops-testing/rollbacks-and-feature-flags/SKILL.md)
+- [`secrets-in-ci`](skills/devops-testing/secrets-in-ci/SKILL.md)
+- [`workflow-trigger-scope`](skills/devops-testing/workflow-trigger-scope/SKILL.md)
+
+### frontend (12)
+
+- [`abortable-data-fetching`](skills/frontend/abortable-data-fetching/SKILL.md)
+- [`accessible-async-forms`](skills/frontend/accessible-async-forms/SKILL.md)
+- [`accessible-dialog-lifecycle`](skills/frontend/accessible-dialog-lifecycle/SKILL.md)
+- [`canvas-frame-time`](skills/frontend/canvas-frame-time/SKILL.md)
+- [`client-error-boundaries`](skills/frontend/client-error-boundaries/SKILL.md)
+- [`editor-history-and-undo`](skills/frontend/editor-history-and-undo/SKILL.md)
+- [`frontend-contrast-and-focus`](skills/frontend/frontend-contrast-and-focus/SKILL.md)
+- [`international-ui-layout`](skills/frontend/international-ui-layout/SKILL.md)
+- [`react-state-ownership`](skills/frontend/react-state-ownership/SKILL.md)
+- [`rendering-performance-budgets`](skills/frontend/rendering-performance-budgets/SKILL.md)
+- [`responsive-media-handling`](skills/frontend/responsive-media-handling/SKILL.md)
+- [`typed-client-contracts`](skills/frontend/typed-client-contracts/SKILL.md)
+
+### memory (12)
+
+- [`architecture-decision-notes`](skills/memory/architecture-decision-notes/SKILL.md)
+- [`brand-memory-notes`](skills/memory/brand-memory-notes/SKILL.md)
+- [`fix-history-evidence`](skills/memory/fix-history-evidence/SKILL.md)
+- [`memory-conflict-resolution`](skills/memory/memory-conflict-resolution/SKILL.md)
+- [`memory-consent`](skills/memory/memory-consent/SKILL.md)
+- [`memory-data-minimization`](skills/memory/memory-data-minimization/SKILL.md)
+- [`memory-entry-provenance`](skills/memory/memory-entry-provenance/SKILL.md)
+- [`memory-redaction-review`](skills/memory/memory-redaction-review/SKILL.md)
+- [`memory-removal-and-export`](skills/memory/memory-removal-and-export/SKILL.md)
+- [`memory-retrieval-budget`](skills/memory/memory-retrieval-budget/SKILL.md)
+- [`memory-tool-boundary`](skills/memory/memory-tool-boundary/SKILL.md)
+- [`preference-scope-and-expiry`](skills/memory/preference-scope-and-expiry/SKILL.md)
+
+### security (12)
+
+- [`authentication-session-lifecycle`](skills/security/authentication-session-lifecycle/SKILL.md)
+- [`authorization-rbac-boundaries`](skills/security/authorization-rbac-boundaries/SKILL.md)
+- [`controlled-outbound-requests`](skills/security/controlled-outbound-requests/SKILL.md)
+- [`csrf-defense`](skills/security/csrf-defense/SKILL.md)
+- [`dependency-advisory-triage`](skills/security/dependency-advisory-triage/SKILL.md)
+- [`jwt-verification-contract`](skills/security/jwt-verification-contract/SKILL.md)
+- [`parameterized-database-access`](skills/security/parameterized-database-access/SKILL.md)
+- [`safe-error-and-log-review`](skills/security/safe-error-and-log-review/SKILL.md)
+- [`safe-output-encoding`](skills/security/safe-output-encoding/SKILL.md)
+- [`safe-upload-intake`](skills/security/safe-upload-intake/SKILL.md)
+- [`secret-handling-and-rotation`](skills/security/secret-handling-and-rotation/SKILL.md)
+- [`security-header-policy`](skills/security/security-header-policy/SKILL.md)
+
+### seo-compliance (12)
+
+- [`auto-seo-and-pages`](skills/seo-compliance/auto-seo-and-pages/SKILL.md)
+- [`canonical-and-redirects`](skills/seo-compliance/canonical-and-redirects/SKILL.md)
+- [`contact-page-accessibility`](skills/seo-compliance/contact-page-accessibility/SKILL.md)
+- [`localized-pages-and-hreflang`](skills/seo-compliance/localized-pages-and-hreflang/SKILL.md)
+- [`not-found-and-archives`](skills/seo-compliance/not-found-and-archives/SKILL.md)
+- [`privacy-page-facts`](skills/seo-compliance/privacy-page-facts/SKILL.md)
+- [`search-console-verification`](skills/seo-compliance/search-console-verification/SKILL.md)
+- [`semantic-heading-accessibility`](skills/seo-compliance/semantic-heading-accessibility/SKILL.md)
+- [`share-preview-detail`](skills/seo-compliance/share-preview-detail/SKILL.md)
+- [`sitemap-and-crawl-policy`](skills/seo-compliance/sitemap-and-crawl-policy/SKILL.md)
+- [`structured-data-fact-check`](skills/seo-compliance/structured-data-fact-check/SKILL.md)
+- [`terms-page-project-scope`](skills/seo-compliance/terms-page-project-scope/SKILL.md)
+
+### web-design (12)
+
+- [`accessible-component-review`](skills/web-design/accessible-component-review/SKILL.md)
+- [`accessible-dark-theme`](skills/web-design/accessible-dark-theme/SKILL.md)
+- [`brand-token-audit`](skills/web-design/brand-token-audit/SKILL.md)
+- [`business-web-design`](skills/web-design/business-web-design/SKILL.md)
+- [`content-first-hero`](skills/web-design/content-first-hero/SKILL.md)
+- [`creative-brand-design`](skills/web-design/creative-brand-design/SKILL.md)
+- [`design-handoff-spec`](skills/web-design/design-handoff-spec/SKILL.md)
+- [`image-provenance-layout`](skills/web-design/image-provenance-layout/SKILL.md)
+- [`mobile-safe-area`](skills/web-design/mobile-safe-area/SKILL.md)
+- [`motion-accessibility`](skills/web-design/motion-accessibility/SKILL.md)
+- [`responsive-editorial-layout`](skills/web-design/responsive-editorial-layout/SKILL.md)
+- [`typography-scale`](skills/web-design/typography-scale/SKILL.md)
+
+### workflow-efficiency (12)
+
+- [`bounded-file-reading`](skills/workflow-efficiency/bounded-file-reading/SKILL.md)
+- [`clean-pull-request-review`](skills/workflow-efficiency/clean-pull-request-review/SKILL.md)
+- [`dependency-change-minimalism`](skills/workflow-efficiency/dependency-change-minimalism/SKILL.md)
+- [`documentation-from-evidence`](skills/workflow-efficiency/documentation-from-evidence/SKILL.md)
+- [`effective-handoff`](skills/workflow-efficiency/effective-handoff/SKILL.md)
+- [`exact-head-ci-verification`](skills/workflow-efficiency/exact-head-ci-verification/SKILL.md)
+- [`failure-first-triage`](skills/workflow-efficiency/failure-first-triage/SKILL.md)
+- [`minimal-diff`](skills/workflow-efficiency/minimal-diff/SKILL.md)
+- [`precise-clarification`](skills/workflow-efficiency/precise-clarification/SKILL.md)
+- [`reversible-change-planning`](skills/workflow-efficiency/reversible-change-planning/SKILL.md)
+- [`scope-aware-automation`](skills/workflow-efficiency/scope-aware-automation/SKILL.md)
+- [`small-atomic-commits`](skills/workflow-efficiency/small-atomic-commits/SKILL.md)
