@@ -17,6 +17,7 @@ jobs:
           - {os: windows-latest, node: 24}
           - {os: macos-latest, node: 24}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -34,7 +35,11 @@ jobs:
           archive="$(npm pack --silent --pack-destination "$RUNNER_TEMP")"
           root="$(mktemp -d)"
           package="file:$(cygpath -am "$RUNNER_TEMP/$archive" 2>/dev/null || printf '%s' "$RUNNER_TEMP/$archive")"
+          expected_version="$(node -p 'require("./package.json").version')"
+          test "$(npx --yes --package="$package" open-agent-skills --version | tr -d '\r')" = "$expected_version"
           npx --yes --package="$package" open-agent-skills list | grep -Fx principal-engineer
+          npx --yes --package="$package" open-agent-skills list --search release-package-smoke --json |
+            node -e 'const a = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (!a.some(x => x.name === "release-package-smoke" && x.category === "devops-testing" && x.description)) process.exit(1);'
           npx --yes --package="$package" open-agent-skills init --root "$root"
           npx --yes --package="$package" open-agent-skills add --all --root "$root"
           test "$(find "$root/.agents/skills" -name SKILL.md | wc -l | tr -d '[:space:]')" = 122
