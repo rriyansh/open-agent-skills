@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // A read-only local catalog using JSON-RPC over MCP stdio.
-import { names, skill, skillName } from './catalog.js';
+import { names, skill, skillName } from './catalog.ts';
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const tools = [
