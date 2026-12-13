@@ -4,6 +4,20 @@
 
 [Release v0.2.0](https://github.com/rriyansh/open-agent-skills/releases/tag/v0.2.0) · [Changelog](CHANGELOG.md) · [Build and package CI](https://github.com/rriyansh/open-agent-skills/actions/workflows/ci.yml)
 
+## Quickstart & Run Commands
+
+Node.js 22.18+ on the Node 22 line, or Node.js 24+.
+
+None. No `.env.example` or model keys are needed.
+
+```bash
+git clone --branch main https://github.com/rriyansh/open-agent-skills.git && cd open-agent-skills
+node src/cli.ts list --category design-foundations
+node src/cli.ts print motion-pacing-and-physics
+```
+
+The direct-source CLI needs no npm install. The commands above are read-only. For the npm build/test route, run `npm ci --ignore-scripts && npm test`.
+
 ## Quickstart: pick a task
 
 Start with the result you want. Install one playbook first; you can add a pack later.
