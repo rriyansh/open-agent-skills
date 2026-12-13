@@ -160,6 +160,7 @@ test('stdio MCP handshake, catalog, valid reads and rejected arbitrary paths', (
   assert.equal(large.error.code, -32600);
   assert.equal(notReady.error.code, -32000);
   assert.equal(init.result.protocolVersion, '2025-11-25');
+  assert.deepEqual(init.result.serverInfo, { name: 'open-agent-skills', version: run('--version').stdout.trim() });
   assert.equal(list.result.tools.length, 2);
   assert.match(names.result.content[0].text, /realtime-workflow/);
   assert.match(read.result.content[0].text, /name: principal-engineer/);

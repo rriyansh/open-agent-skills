@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
 import { body, categoryOf, descriptionOf, matching, names, skill, skillName } from './catalog.ts';
 import type { SkillName } from './catalog.ts';
 import { apply, check } from './files.ts';
 import { memory } from './memory.ts';
+import { packageVersion } from './version.ts';
 
 const targets = ['agents', 'claude', 'cursor', 'gemini'] as const;
 type Target = typeof targets[number];
@@ -100,12 +100,9 @@ try {
     case '-h':
       console.log(help);
       break;
-    case '--version': {
-      const info = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version?: unknown };
-      if (typeof info.version !== 'string') throw new Error('Invalid installed package version');
-      console.log(info.version);
+    case '--version':
+      console.log(packageVersion());
       break;
-    }
     case 'list': {
       const selected = matching(category, search);
       if (json) console.log(JSON.stringify(selected.map(name => ({

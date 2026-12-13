@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // A read-only local catalog using JSON-RPC over MCP stdio.
 import { names, skill, skillName } from './catalog.ts';
+import { packageVersion } from './version.ts';
+
+const serverVersion = packageVersion();
 
 const versions = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const tools = [
@@ -52,7 +55,7 @@ function dispatch(line: Buffer) {
       result({
         protocolVersion: versions.includes(protocolVersion) ? protocolVersion : versions[0],
         capabilities: { tools: {} },
-        serverInfo: { name: 'open-agent-skills', version: '0.1.0' },
+        serverInfo: { name: 'open-agent-skills', version: serverVersion },
       });
       return;
     }
