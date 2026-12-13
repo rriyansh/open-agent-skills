@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Count only saved notes toward the project memory limit; unrelated files and folders no longer prevent recording.
+
 - Run the unchanged CLI directly from a reviewed source checkout with Node 22.18+ (22.x) or Node 24+, without npm or compiler downloads.
 
 ## 0.2.0

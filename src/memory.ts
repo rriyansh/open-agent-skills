@@ -29,6 +29,12 @@ function enableDirectory(root: string): string {
   return dir;
 }
 
+function savedNotes(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).filter(entry =>
+    entry.isFile() && /^(preference|brand|decision|fix)-[a-f0-9]{16}\.md$/.test(entry.name)
+  ).map(entry => entry.name);
+}
+
 function readNote(): string {
   if (process.stdin.isTTY) throw new Error('Pipe one approved note on standard input; avoid putting notes in arguments');
   const bytes = Buffer.alloc(4097);
@@ -65,15 +71,13 @@ export function memory(root: string, command: string | undefined, kind: string |
       const separator = text.indexOf(byline);
       if (separator >= 0 && text.slice(separator + byline.length) === note + '\n') return ['Unchanged ' + path];
     }
-    if (!existing && readdirSync(dir).length > 128) throw new Error('Memory is full; remove stale notes first');
+    if (!existing && savedNotes(dir).length >= 128) throw new Error('Memory is full; remove stale notes first');
     return apply(root, [{ path, contents: '# ' + kind + '\n\nRecorded: ' + new Date().toISOString().slice(0, 10) +
       '\n\n## Approved note\n\n' + note + '\n' }]);
   }
   if (command === 'list' && kind === undefined) {
     const dir = enableDirectory(root);
-    const result = readdirSync(dir, { withFileTypes: true }).filter(entry =>
-      entry.isFile() && /^(preference|brand|decision|fix)-[a-f0-9]{16}\.md$/.test(entry.name)
-    ).map(entry => entry.name).sort();
+    const result = savedNotes(dir).sort();
     return result.length ? result.slice(0, 128) : ['No saved notes'];
   }
   if (command === 'read' && kind !== undefined && /^(preference|brand|decision|fix)-[a-f0-9]{16}\.md$/.test(kind)) {
