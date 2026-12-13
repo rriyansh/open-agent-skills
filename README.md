@@ -39,7 +39,7 @@ npx --yes --package="$package" open-agent-skills add "$skill"
 npx --yes --package="$package" open-agent-skills check "$skill"
 ```
 
-`print` shows the playbook without writing to your project. `add` installs that one file at `.agents/skills/<playbook-id>/SKILL.md` by default. `check` confirms the file matches the package without changing it. For another supported host, use the same `--target` on `add` and `check`.
+`print` shows the playbook without writing to your project. `add` installs that one file at `.agents/skills/<playbook-id>/SKILL.md` by default. `check` confirms the file matches the package without changing it. LF and CRLF line endings are equivalent; other edits are still reported and never overwritten. For another supported host, use the same `--target` on `add` and `check`.
 
 First use downloads the Git source and build dependencies. The installed CLI itself does not contact a model or require an API key. For reproducible usage, keep the release tag or substitute a reviewed commit rather than using `main`.
 
@@ -59,7 +59,7 @@ Use the same npx prefix before the commands below; these short forms assume the 
 | `open-agent-skills --version` | Print the installed package version. |
 | `open-agent-skills print queue-worker-reliability` | Copy one concise playbook into a normal chat. |
 | `open-agent-skills add --all --target claude` | Install all bundled playbooks into the current project's Claude Code skill folders. |
-| `open-agent-skills check --category security` | Read-only check of the 12 default-target files; 0 exact match, 1 missing or changed, 2 blocked path or bad arguments. |
+| `open-agent-skills check --category security` | Read-only check of the 12 default-target files; 0 content match, 1 missing or changed, 2 blocked path or bad arguments. |
 | `open-agent-skills export --category frontend` | Write review copies as AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules and CHAT.md in an isolated exports folder. |
 
 `list --json` writes only the JSON array to stdout. It exits 0 for matches, 1 with `[]` for no matches, and 2 for invalid input (details on stderr).

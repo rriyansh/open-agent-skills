@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Treat CRLF and LF as equivalent in installed playbooks so a Windows Git checkout does not falsely report drift. Preserve the existing line endings and refuse real edits.
+
 - Count only saved notes toward the project memory limit; unrelated files and folders no longer prevent recording.
 
 - Run the unchanged CLI directly from a reviewed source checkout with Node 22.18+ (22.x) or Node 24+, without npm or compiler downloads.

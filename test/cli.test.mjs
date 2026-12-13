@@ -82,6 +82,27 @@ test('install targets use the house directory and are idempotent', t => {
     assert.match(contents, target === 'cursor' ? /alwaysApply: false/ : /name: truthful-mentor/);
   }
 });
+test('check and repeat add accept CRLF without rewriting an installed skill', t => {
+  const dir = workspace(t);
+  const flags = ['--target', 'cursor', '--root', dir];
+  assert.equal(run('add', 'truthful-mentor', ...flags).status, 0);
+  const path = join(dir, '.cursor', 'rules', 'truthful-mentor.mdc');
+  const original = readFileSync(path, 'utf8');
+  const crlf = original.replace(/\r?\n/g, '\r\n');
+  assert.notEqual(original, crlf);
+  writeFileSync(path, crlf);
+  assert.equal(run('check', 'truthful-mentor', ...flags).status, 0);
+  const repeat = run('add', 'truthful-mentor', ...flags);
+  assert.equal(repeat.status, 0);
+  assert.match(repeat.stdout, /^Unchanged /);
+  assert.equal(readFileSync(path, 'utf8'), crlf);
+
+  const edited = crlf + '\r\nProject policy.\r\n';
+  writeFileSync(path, edited);
+  assert.equal(run('check', 'truthful-mentor', ...flags).status, 1);
+  assert.equal(run('add', 'truthful-mentor', ...flags).status, 2);
+  assert.equal(readFileSync(path, 'utf8'), edited);
+});
 test('export creates review copies and preserves existing root policy', t => {
   const dir = workspace(t);
   writeFileSync(join(dir, 'AGENTS.md'), 'project owner');

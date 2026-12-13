@@ -41,7 +41,10 @@ function destination(base: string, output: Output, createParents: boolean): Dest
   if (!entry) return { absolute, status: 'Missing' };
   if (!entry.isFile() || entry.size > 128 * 1024) throw new Error('Refusing existing path: ' + output.path);
   const existing = readFileSync(absolute, 'utf8');
-  return { absolute, status: existing === output.contents ? 'OK' : 'Changed' };
+  // Git may check out text with CRLF on Windows. Compare textual content
+  // without rewriting the user's line endings or overlooking other edits.
+  const same = existing.replace(/\r\n/g, '\n') === output.contents.replace(/\r\n/g, '\n');
+  return { absolute, status: same ? 'OK' : 'Changed' };
 }
 
 export function check(root: string, outputs: readonly Output[]) {
