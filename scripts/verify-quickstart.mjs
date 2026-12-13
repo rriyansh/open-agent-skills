@@ -25,7 +25,7 @@ try {
     const dir = join(root, id);
     mkdirSync(dir);
     const preview = invoke(dir, 'print', id);
-    assert.ok(preview.includes('name: ' + id + '\n'), task);
+    assert.match(preview, /^# \S+/, task);
     assert.deepEqual(readdirSync(dir), [], task);
     invoke(dir, 'add', id);
     assert.deepEqual(readdirSync(dir), ['.agents'], task);
@@ -33,6 +33,8 @@ try {
     assert.deepEqual(readdirSync(skills), [id], task);
     const installed = join(skills, id, 'SKILL.md');
     const before = readFileSync(installed);
+    assert.ok(before.toString('utf8').includes('name: ' + id + '\n'), task);
+    assert.ok(before.toString('utf8').endsWith(preview), task);
     invoke(dir, 'check', id);
     assert.deepEqual(readFileSync(installed), before, task);
     console.log('Verified: ' + task);
