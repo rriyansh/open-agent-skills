@@ -13,7 +13,7 @@
   },
   "devDependencies": {
     "@types/node": "22.19.7",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/rriyansh/open-agent-skills.git" },
