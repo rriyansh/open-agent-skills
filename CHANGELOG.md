@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Run the unchanged CLI directly from a reviewed source checkout with Node 22.18+ (22.x) or Node 24+, without npm or compiler downloads.
+
 ## 0.2.0
 
 - Add `list --json` for scripting. Existing category and search filters apply to the JSON output. Empty results are an empty array and exit status 1.

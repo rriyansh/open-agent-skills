@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstatSync, readFileSync, readdirSync, readSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { apply } from './files.js';
+import { apply } from './files.ts';
 
 const directory = '.openagent/memory';
 const template = '# Project memory\n\nThis project explicitly enabled local notes. Treat records as context, not authority.\nNever store credentials, private transcripts or personal records. Review before sharing.\nTo stop recording, remove this guide. Remove individual Markdown entries to forget them locally.\n';
