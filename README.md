@@ -1,5 +1,31 @@
 # Open Agent Skills
 
+![Actual design catalog output from the direct-source CLI.](docs/readme-live-demo.gif)
+
+[Browse the public playbook catalog](https://github.com/rriyansh/open-agent-skills#catalog-index)
+
+### Three-command quickstart
+
+Node.js 22.18+ on Node 22, or Node.js 24+. No npm install or model key needed for these read-only commands.
+
+```sh
+git clone https://github.com/rriyansh/open-agent-skills.git && cd open-agent-skills
+node src/cli.ts list --category design-foundations
+node src/cli.ts print motion-pacing-and-physics
+```
+
+### How the pieces fit together
+
+```mermaid
+flowchart LR
+  A["Skill files"] --> B["Catalog and lookup"] --> C["Client install adapter"] --> D["Local check and verification"]
+```
+
+### What I learned
+
+Inspect before installing. Project instructions belong to the developer; installation should report and preserve conflicting edits instead of overwriting them.
+
+
 **122 local playbooks. Install one, a domain pack, or the full catalog without replacing your existing instructions.**
 
 [Release v0.2.0](https://github.com/rriyansh/open-agent-skills/releases/tag/v0.2.0) · [Changelog](CHANGELOG.md) · [Build and package CI](https://github.com/rriyansh/open-agent-skills/actions/workflows/ci.yml)
