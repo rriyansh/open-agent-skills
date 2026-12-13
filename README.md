@@ -4,18 +4,28 @@
 
 [Release v0.2.0](https://github.com/rriyansh/open-agent-skills/releases/tag/v0.2.0) · [Changelog](CHANGELOG.md) · [Build and package CI](https://github.com/rriyansh/open-agent-skills/actions/workflows/ci.yml)
 
-## Quickstart: inspect, install, verify
+## Quickstart: pick a task
 
-Run from your project directory with Node.js 22 or newer, npm and Git. This example uses a pinned Git-source package (not an npm registry publication) and the default Codex target:
+Start with the result you want. Install one playbook first; you can add a pack later.
+
+| I want to… | Playbook ID | What it helps you do |
+| --- | --- | --- |
+| Make a product demo readable | `motion-pacing-and-physics` | Plan when text appears, settles, and stays still long enough to read. |
+| Check an AI assistant for invented claims | `truthful-mentor` | Separate verified facts from assumptions and flag what still needs checking. |
+| Check text contrast over a gradient | `color-and-gradient` | Test the weakest foreground/background pair across the rendered gradient. |
+| Verify an npm release before publishing | `release-package-smoke` | Test the packed artifact from a clean install, not just the source checkout. |
+
+From your project directory with Node.js 22+, npm, and Git, copy this recipe. It starts with the product demo playbook; to use a different one, copy its ID from the table into the `skill=` line.
 
 ```sh
 package='git+https://github.com/rriyansh/open-agent-skills.git#v0.2.0'
-npx --yes --package="$package" open-agent-skills print release-package-smoke
-npx --yes --package="$package" open-agent-skills add release-package-smoke
-npx --yes --package="$package" open-agent-skills check release-package-smoke
+skill='motion-pacing-and-physics'
+npx --yes --package="$package" open-agent-skills print "$skill"
+npx --yes --package="$package" open-agent-skills add "$skill"
+npx --yes --package="$package" open-agent-skills check "$skill"
 ```
 
-The first command previews the Markdown without installing it into your project. The second writes `.agents/skills/release-package-smoke/SKILL.md`; the third checks it against the packaged copy. To choose another host, use the same `--target` on `add` and `check`. To install a pack instead, replace the skill name with `--category web-design`, `--category domains`, or `--category chat`. Use `--all` only if you want the entire catalog.
+`print` shows the playbook without writing to your project. `add` installs that one file at `.agents/skills/<playbook-id>/SKILL.md` by default. `check` confirms the file matches the package without changing it. For another supported host, use the same `--target` on `add` and `check`.
 
 First use downloads the Git source and build dependencies. The installed CLI itself does not contact a model or require an API key. For reproducible usage, keep the release tag or substitute a reviewed commit rather than using `main`.
 

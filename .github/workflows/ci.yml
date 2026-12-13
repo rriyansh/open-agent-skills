@@ -40,6 +40,7 @@ jobs:
           npx --yes --package="$package" open-agent-skills list | grep -Fx principal-engineer
           npx --yes --package="$package" open-agent-skills list --search release-package-smoke --json |
             node -e 'const a = JSON.parse(require("node:fs").readFileSync(0, "utf8")); if (!a.some(x => x.name === "release-package-smoke" && x.category === "devops-testing" && x.description)) process.exit(1);'
+          node scripts/verify-quickstart.mjs "$package"
           npx --yes --package="$package" open-agent-skills init --root "$root"
           npx --yes --package="$package" open-agent-skills add --all --root "$root"
           test "$(find "$root/.agents/skills" -name SKILL.md | wc -l | tr -d '[:space:]')" = 122
