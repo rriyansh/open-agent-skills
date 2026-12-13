@@ -16,7 +16,7 @@ Usage:
   open-agent-skills print SKILL
   open-agent-skills add SKILL|--all|--category CATEGORY [--target agents|claude|cursor|gemini] [--root DIR]
   open-agent-skills check [SKILL|--category CATEGORY] [--target agents|claude|cursor|gemini] [--root DIR]
-  open-agent-skills export [--category CATEGORY] [--root DIR]
+  open-agent-skills export [--category CATEGORY] [--by-category] [--root DIR]
   open-agent-skills memory init|list|read FILE|record KIND [--root DIR]
     Pipe an explicitly approved note on stdin for memory record.
 
@@ -37,11 +37,11 @@ function cursor(name: SkillName): string {
   return '---\ndescription: ' + name + ' from Open Agent Skills (invoke explicitly)\nalwaysApply: false\n---\n\n' + body(name);
 }
 
-function exportsForHost(selected: SkillName[]) {
+function exportsForHost(selected: SkillName[], category?: string) {
   const combined = '# Open Agent Skills\n\nUse a module when explicitly relevant; project and host instructions take precedence.\n\n'
     + selected.map(name => body(name).trimEnd()).join('\n\n---\n\n') + '\n';
   return ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.cursorrules', 'CHAT.md'].map(path => ({
-    path: '.open-agent-skills/exports/' + path,
+    path: '.open-agent-skills/exports/' + (category ? category + '/' : '') + path,
     contents: combined,
   }));
 }
@@ -55,6 +55,7 @@ function args(argv: readonly string[]) {
   let search: string | undefined;
   let all = false;
   let json = false;
+  let byCategory = false;
   const used = new Set<string>();
   for (let i = 1; i < argv.length; i++) {
     const token = argv[i];
@@ -64,6 +65,9 @@ function args(argv: readonly string[]) {
     } else if (token === '--json') {
       if (json) throw new Error('Repeated option: --json');
       json = true;
+    } else if (token === '--by-category') {
+      if (byCategory) throw new Error('Repeated option: --by-category');
+      byCategory = true;
     } else if (token && ['--root', '--target', '--category', '--search'].includes(token)) {
       if (used.has(token)) throw new Error('Repeated option: ' + token);
       used.add(token);
@@ -82,14 +86,15 @@ function args(argv: readonly string[]) {
   if (used.has('--root') && !['add', 'check', 'init', 'export', 'memory'].includes(name)) throw new Error('--root is not accepted by ' + name);
   if (category && !['list', 'add', 'check', 'export'].includes(name)) throw new Error('--category is not accepted by ' + name);
   if (search && command !== 'list') throw new Error('--search is only accepted by list');
+  if (byCategory && command !== 'export') throw new Error('--by-category is only accepted by export');
   if (json && command !== 'list') throw new Error('--json is only accepted by list');
   if (all && command !== 'add') throw new Error('--all is only accepted by add');
   if ((category && all) || ((category || all) && positional.length)) throw new Error('Choose a single skill selection');
-  return { command, positional, root, target, category, search, all, json };
+  return { command, positional, root, target, category, search, all, json, byCategory };
 }
 
 try {
-  const { command, positional, root, target, category, search, all, json } = args(process.argv.slice(2));
+  const { command, positional, root, target, category, search, all, json, byCategory } = args(process.argv.slice(2));
   const expected = command === 'add' && !category && !all || command === 'print' ? 1 : 0;
   if (command === 'check' || command === 'memory' ? positional.length > (command === 'memory' ? 2 : 1) : positional.length !== expected) {
     throw new Error('Wrong number of arguments; run --help');
@@ -135,9 +140,14 @@ try {
       if (results.some(result => result.status !== 'OK')) process.exitCode = 1;
       break;
     }
-    case 'export':
-      for (const line of apply(root, exportsForHost(matching(category ?? 'core')))) console.log(line);
+    case 'export': {
+      const selectedCategory = category ?? 'core';
+      const selected = matching(selectedCategory);
+      for (const line of apply(root, exportsForHost(selected, byCategory ? selectedCategory : undefined))) {
+        console.log(line);
+      }
       break;
+    }
     case 'memory':
       for (const line of memory(root, positional[0], positional[1])) console.log(line);
       break;

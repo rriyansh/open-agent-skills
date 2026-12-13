@@ -114,6 +114,32 @@ test('export creates review copies and preserves existing root policy', t => {
   }
   assert.equal(readFileSync(join(dir, 'AGENTS.md'), 'utf8'), 'project owner');
 });
+test('category exports can coexist without overwriting legacy or edited copies', t => {
+  const dir = workspace(t);
+  const root = ['--root', dir];
+  const exportsDir = join(dir, '.open-agent-skills', 'exports');
+  assert.equal(run('export', ...root).status, 0);
+  const legacy = readFileSync(join(exportsDir, 'AGENTS.md'), 'utf8');
+
+  for (const category of ['frontend', 'backend']) {
+    const args = ['export', '--category', category, '--by-category', ...root];
+    assert.equal(run(...args).status, 0);
+    const file = join(exportsDir, category, 'AGENTS.md');
+    assert.match(run(...args).stdout, /^Unchanged /);
+    const content = readFileSync(file, 'utf8');
+    const expected = category === 'frontend' ? /# Accessible dialog lifecycle/ : /# Database index planning/i;
+    assert.match(content, expected);
+    assert.notEqual(content, legacy);
+  }
+
+  const backend = join(exportsDir, 'backend', 'AGENTS.md');
+  writeFileSync(backend, 'my review edits');
+  assert.equal(run('export', '--category', 'backend', '--by-category', ...root).status, 2);
+  assert.equal(readFileSync(backend, 'utf8'), 'my review edits');
+  assert.equal(readFileSync(join(exportsDir, 'AGENTS.md'), 'utf8'), legacy);
+  assert.equal(run('export', '--category', '../other', '--by-category', ...root).status, 2);
+  assert.equal(run('list', '--by-category').status, 2);
+});
 test('refuses overwrite and validates all export destinations before writing', t => {
   const dir = workspace(t);
   const exportsDir = join(dir, '.open-agent-skills', 'exports');

@@ -64,6 +64,12 @@ Use the same npx prefix before the commands below; these short forms assume the 
 
 `list --json` writes only the JSON array to stdout. It exits 0 for matches, 1 with `[]` for no matches, and 2 for invalid input (details on stderr).
 
+Keep export packs side by side with `export --category frontend --by-category` and
+`export --category backend --by-category`. These write to separate
+`.open-agent-skills/exports/<category>/` folders without touching either the old
+exports or your project instructions. Without `--by-category`, the destination
+stays `.open-agent-skills/exports/` for existing scripts.
+
 Prefer a specific playbook or domain pack over pasting the complete catalog into every prompt. To generate a business-site brief, start with `business-web-design` and `auto-seo-and-pages`: brand-authorized typography, semantic metadata, supporting route scaffolds and evidence gates before publication. For a bakery or consumer label, choose `creative-brand-design` instead. Playbooks give guidance; they don't publish pages, draft verified legal policies from guesses, or override a host's instructions.
 
 ## Supported install formats

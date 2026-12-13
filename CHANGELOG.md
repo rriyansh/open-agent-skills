@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use `export --by-category` to write multiple category review packs side by side without changing the default export path.
+
 - Report the installed package version in the MCP handshake, matching `--version`.
 
 - Treat CRLF and LF as equivalent in installed playbooks so a Windows Git checkout does not falsely report drift. Preserve the existing line endings and refuse real edits.
