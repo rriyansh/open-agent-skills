@@ -6,7 +6,8 @@ import { join } from 'node:path';
 
 const pkg = process.argv[2];
 assert.ok(pkg, 'Pass an npm package tarball as the first argument.');
-const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+const normalize = text => text.replace(/\r\n/g, '\n');
+const readme = normalize(readFileSync(new URL('../README.md', import.meta.url), 'utf8'));
 const section = readme.split('## Quickstart: pick a task\n')[1]?.split('\n## ')[0];
 assert.ok(section, 'README task quickstart is missing.');
 const recipes = Array.from(section.matchAll(/^\| ([^|]+?) \| `([a-z0-9-]+)` \| [^|]+ \|$/gm),
@@ -33,8 +34,8 @@ try {
     assert.deepEqual(readdirSync(skills), [id], task);
     const installed = join(skills, id, 'SKILL.md');
     const before = readFileSync(installed);
-    assert.ok(before.toString('utf8').includes('name: ' + id + '\n'), task);
-    assert.ok(before.toString('utf8').endsWith(preview), task);
+    assert.ok(normalize(before.toString('utf8')).includes('name: ' + id + '\n'), task);
+    assert.ok(normalize(before.toString('utf8')).endsWith(normalize(preview)), task);
     invoke(dir, 'check', id);
     assert.deepEqual(readFileSync(installed), before, task);
     console.log('Verified: ' + task);
