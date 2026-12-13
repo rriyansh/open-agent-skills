@@ -278,3 +278,28 @@ test('design foundations can be discovered, installed, and checked without other
   }
   assert.equal(run('check', ...flags, '--root', dir).status, 0);
 });
+
+test('memory quota counts only files that appear in memory list', t => {
+  const dir = workspace(t);
+  const note = 'Prefer local fixtures.';
+  const record = (input) => spawnSync(process.execPath, [executable, 'memory', 'record', 'decision', '--root', dir], {
+    encoding: 'utf8', input, timeout: 10_000,
+  });
+  assert.equal(run('memory', 'init', '--root', dir).status, 0);
+  const memory = join(dir, '.openagent', 'memory');
+  for (let i = 0; i < 129; i++) writeFileSync(join(memory, 'scratch-' + i + '.txt'), '');
+  mkdirSync(join(memory, 'decision-aaaaaaaaaaaaaaaa.md'));
+  const first = record(note);
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(run('memory', 'list', '--root', dir).stdout.trim().split('\n').length, 1);
+
+  for (let i = 0; i < 127; i++) {
+    writeFileSync(join(memory, 'fix-' + i.toString(16).padStart(16, '0') + '.md'), '# existing note\n');
+  }
+  assert.equal(run('memory', 'list', '--root', dir).stdout.trim().split('\n').length, 128);
+  const full = record('Record this only if space is available.');
+  assert.equal(full.status, 2);
+  assert.match(full.stderr, /Memory is full/);
+  assert.match(record(note).stdout, /Unchanged/);
+  assert.equal(run('memory', 'list', '--root', dir).stdout.trim().split('\n').length, 128);
+});
