@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { body, categoryOf, descriptionOf, matching, names, skill, skillName } from './catalog.js';
-import type { SkillName } from './catalog.js';
-import { apply, check } from './files.js';
-import { memory } from './memory.js';
+import { body, categoryOf, descriptionOf, matching, names, skill, skillName } from './catalog.ts';
+import type { SkillName } from './catalog.ts';
+import { apply, check } from './files.ts';
+import { memory } from './memory.ts';
 
 const targets = ['agents', 'claude', 'cursor', 'gemini'] as const;
 type Target = typeof targets[number];

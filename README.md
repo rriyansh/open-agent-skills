@@ -68,6 +68,20 @@ open-agent-skills memory read decision-REPLACE-WITH-LISTED-ID.md
 
 The four note kinds are `preference`, `brand`, `decision` and `fix`. Pass only a user-approved project fact on stdin. Use documented local notes only where your host has permission to read them. Do not pipe or persist credentials, private transcripts or personal records. The CLI rejects recognizable credential patterns as a backup, not a comprehensive detector. Add `.openagent/memory/` to the destination repository's ignore policy yourself; initialization intentionally does not alter your .gitignore. Remove the guide to disable operations or remove individual entries to forget them locally. Never read, write or paste memory into another workspace without checking scope and audience.
 
+## Run directly from a reviewed Git checkout
+
+With **Node.js 22.18+ on the Node 22 line, or Node.js 24+**, run the CLI directly from this revision's source without npm, compiler downloads, or an API key. This path requires a checkout containing the direct-source support; it does not work with old tags such as v0.2.0. Put your reviewed commit SHA in `OPEN_AGENT_SKILLS_REF` first:
+
+```sh
+git clone --no-checkout --filter=blob:none https://github.com/rriyansh/open-agent-skills.git
+git -C open-agent-skills checkout --detach "$OPEN_AGENT_SKILLS_REF"
+node open-agent-skills/src/cli.ts list --category design-foundations
+node open-agent-skills/src/cli.ts add motion-pacing-and-physics --root "$PWD"
+node open-agent-skills/src/cli.ts check motion-pacing-and-physics --root "$PWD"
+```
+
+The checkout must be trusted; Node executes its reviewed CLI source, while installed skills remain plain Markdown. The clone needs network access initially; commands can then run offline. The standard npm package path and its Node 22 support are unchanged.
+
 ## Safety and verification
 
 ```text
