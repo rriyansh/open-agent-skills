@@ -382,3 +382,24 @@ test('command help shows only relevant usage and never runs the command', t => {
   assert.equal(existsSync(join(root, '.open-agent-skills')), false);
   assert.equal(run('no-such-command', '--help').status, 2);
 });
+
+
+test('record recognizes an unchanged CRLF note from a previous day without rewriting it', t => {
+  const dir = workspace(t);
+  const input = 'Prefer checked-in fixtures.\nKeep the sample portable.';
+  const record = () => spawnSync(process.execPath, [
+    executable, 'memory', 'record', 'decision', '--root', dir,
+  ], { encoding: 'utf8', input, timeout: 10_000 });
+  assert.equal(run('memory', 'init', '--root', dir).status, 0);
+  assert.equal(record().status, 0);
+  const name = run('memory', 'list', '--root', dir).stdout.trim();
+  const path = join(dir, '.openagent', 'memory', name);
+  const note = readFileSync(path, 'utf8').replace(/Recorded: [^\n]+/, 'Recorded: 2000-01-01')
+    .replace(/\n/g, '\r\n');
+  writeFileSync(path, note, 'utf8');
+
+  const retry = record();
+  assert.equal(retry.status, 0, retry.stderr);
+  assert.match(retry.stdout, /Unchanged/);
+  assert.equal(readFileSync(path, 'utf8'), note);
+});
