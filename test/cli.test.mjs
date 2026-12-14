@@ -66,6 +66,20 @@ test('JSON catalog is ordered, filterable, and distinguishes no results from usa
   ]) assert.equal(run(...args).status, 2);
 });
 
+test('catalog search combines words in any order across name, category and description', () => {
+  const filtered = run('list', '--json', '--category', 'backend', '--search', 'contract  GRAPHQL bounded backend');
+  assert.equal(filtered.status, 0, filtered.stderr);
+  assert.deepEqual(JSON.parse(filtered.stdout).map(entry => entry.name), ['graphql-api-contract']);
+
+  const text = run('list', '--search', 'graphql api contract');
+  assert.equal(text.status, 0);
+  assert.match(text.stdout, /^graphql-api-contract\t/m);
+
+  const none = run('list', '--json', '--search', 'GraphQL definitelymissing1234');
+  assert.equal(none.status, 1);
+  assert.deepEqual(JSON.parse(none.stdout), []);
+});
+
 test('init only writes a workspace guide and is idempotent', t => {
   const dir = workspace(t);
   assert.match(run('init', '--root', dir).stdout, /Wrote/);

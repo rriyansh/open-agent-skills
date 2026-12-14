@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Make catalog searches match all words in any order across skill names, categories, and descriptions.
+
 - Use `export --by-category` to write multiple category review packs side by side without changing the default export path.
 
 - Report the installed package version in the MCP handshake, matching `--version`.

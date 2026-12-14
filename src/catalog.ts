@@ -50,11 +50,12 @@ export function matching(category?: string, search?: string): SkillName[] {
   if (category && !categories.includes(category)) {
     throw new Error('Unknown category; choose ' + categories.join(', '));
   }
-  const term = search?.toLowerCase().trim();
-  return [...entries.values()].filter(entry =>
-    (!category || entry.category === category) &&
-    (!term || (entry.name + ' ' + entry.description).toLowerCase().includes(term))
-  ).map(entry => entry.name);
+  const terms = search?.toLowerCase().trim().split(/\s+/).filter(Boolean) ?? [];
+  return [...entries.values()].filter(entry => {
+    if (category && entry.category !== category) return false;
+    const searchable = [entry.name, entry.category, entry.description].join(' ').toLowerCase();
+    return terms.every(term => searchable.includes(term));
+  }).map(entry => entry.name);
 }
 
 export function categoryOf(name: SkillName): string {

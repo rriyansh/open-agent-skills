@@ -54,7 +54,7 @@ Use the same npx prefix before the commands below; these short forms assume the 
 | `open-agent-skills add --category domains` | Install motion graphics, frontend UI, backend systems, security hardening, and debugging/review. |
 | `open-agent-skills add --category chat` | Install everyday chat, Indian/global context, and product/business coaching. |
 | `open-agent-skills list --category backend` | Find the 12 backend skills, their categories and descriptions. |
-| `open-agent-skills list --search graphql` | Search names and descriptions without using an external service. |
+| `open-agent-skills list --search graphql` | Search names, categories, and descriptions locally. Multiple words can appear in any order; all must match. |
 | `open-agent-skills list --category backend --json` | Emit a JSON array of skill names, categories, and descriptions for scripts. |
 | `open-agent-skills --version` | Print the installed package version. |
 | `open-agent-skills print queue-worker-reliability` | Copy one concise playbook into a normal chat. |
