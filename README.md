@@ -62,6 +62,8 @@ Use the same npx prefix before the commands below; these short forms assume the 
 | `open-agent-skills check --category security` | Read-only check of the 12 default-target files; 0 content match, 1 missing or changed, 2 blocked path or bad arguments. |
 | `open-agent-skills export --category frontend` | Write review copies as AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules and CHAT.md in an isolated exports folder. |
 
+Use `open-agent-skills <command> --help` (or `-h`) for focused usage and exit codes where applicable, without running the command.
+
 `list --json` writes only the JSON array to stdout. It exits 0 for matches, 1 with `[]` for no matches, and 2 for invalid input (details on stderr).
 
 Keep export packs side by side with `export --category frontend --by-category` and

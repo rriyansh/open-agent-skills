@@ -365,3 +365,20 @@ test('memory quota counts only files that appear in memory list', t => {
   assert.match(record(note).stdout, /Unchanged/);
   assert.equal(run('memory', 'list', '--root', dir).stdout.trim().split('\n').length, 128);
 });
+
+test('command help shows only relevant usage and never runs the command', t => {
+  const root = workspace(t);
+  const check = run('check', '--help');
+  assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /open-agent-skills check \[SKILL\|--category CATEGORY\]/);
+  assert.match(check.stdout, /Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path/);
+  assert.doesNotMatch(check.stdout, /open-agent-skills export/);
+  assert.equal(check.stderr, '');
+  const memory = run('memory', '-h');
+  assert.equal(memory.status, 0, memory.stderr);
+  assert.match(memory.stdout, /Pipe an explicitly approved note/);
+  const init = spawnSync(process.execPath, [executable, 'init', '--help'], { cwd: root, encoding: 'utf8', timeout: 10_000 });
+  assert.equal(init.status, 0, init.stderr);
+  assert.equal(existsSync(join(root, '.open-agent-skills')), false);
+  assert.equal(run('no-such-command', '--help').status, 2);
+});

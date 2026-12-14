@@ -7,20 +7,29 @@ import { packageVersion } from './version.ts';
 
 const targets = ['agents', 'claude', 'cursor', 'gemini'] as const;
 type Target = typeof targets[number];
-const help = `Open Agent Skills
-
-Usage:
-  open-agent-skills init [--root DIR]
-  open-agent-skills --version
-  open-agent-skills list [--category CATEGORY] [--search TERM] [--json]
-  open-agent-skills print SKILL
-  open-agent-skills add SKILL|--all|--category CATEGORY [--target agents|claude|cursor|gemini] [--root DIR]
-  open-agent-skills check [SKILL|--category CATEGORY] [--target agents|claude|cursor|gemini] [--root DIR]
-  open-agent-skills export [--category CATEGORY] [--by-category] [--root DIR]
-  open-agent-skills memory init|list|read FILE|record KIND [--root DIR]
-    Pipe an explicitly approved note on stdin for memory record.
-
-No downloads, credentials, shell execution, or automatic overwrites.`;
+const usage = {
+  init: 'init [--root DIR]',
+  '--version': '--version',
+  list: 'list [--category CATEGORY] [--search TERM] [--json]',
+  print: 'print SKILL',
+  add: 'add SKILL|--all|--category CATEGORY [--target agents|claude|cursor|gemini] [--root DIR]',
+  check: 'check [SKILL|--category CATEGORY] [--target agents|claude|cursor|gemini] [--root DIR]',
+  export: 'export [--category CATEGORY] [--by-category] [--root DIR]',
+  memory: 'memory init|list|read FILE|record KIND [--root DIR]',
+};
+const commandDetails = {
+  init: 'Create a workspace guide without changing host configuration.',
+  list: 'Search the bundled catalog. Exit codes: 0 matches, 1 no matches, 2 invalid input.',
+  print: 'Print a single bundled playbook to stdout without installing it.',
+  add: 'Install bundled playbooks without replacing custom edits.',
+  check: 'Compare installed playbooks without changing files. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
+  export: 'Write review copies separately from your project instructions. Use --by-category to keep category packs side by side.',
+  memory: 'Pipe an explicitly approved note on standard input for memory record. Supported kinds: preference, brand, decision, fix.',
+};
+const help = 'Open Agent Skills\n\nUsage:\n'
+  + Object.values(usage).map(line => '  open-agent-skills ' + line).join('\n')
+  + '\n\nRun open-agent-skills COMMAND --help for command details.'
+  + '\nNo downloads, credentials, shell execution, or automatic overwrites.';
 
 function targetName(val: string): Target {
   if (!(targets as readonly string[]).includes(val)) throw new Error('Unknown target: ' + val);
@@ -93,8 +102,14 @@ function args(argv: readonly string[]) {
   return { command, positional, root, target, category, search, all, json, byCategory };
 }
 
-try {
-  const { command, positional, root, target, category, search, all, json, byCategory } = args(process.argv.slice(2));
+function main(argv: readonly string[]) {
+  const [requested, flag] = argv;
+  if (requested && argv.length === 2 && (flag === '--help' || flag === '-h') && Object.hasOwn(commandDetails, requested)) {
+    const name = requested as keyof typeof commandDetails;
+    console.log('Usage: open-agent-skills ' + usage[name] + '\n\n' + commandDetails[name]);
+    return;
+  }
+  const { command, positional, root, target, category, search, all, json, byCategory } = args(argv);
   const expected = command === 'add' && !category && !all || command === 'print' ? 1 : 0;
   if (command === 'check' || command === 'memory' ? positional.length > (command === 'memory' ? 2 : 1) : positional.length !== expected) {
     throw new Error('Wrong number of arguments; run --help');
@@ -154,6 +169,10 @@ try {
     default:
       throw new Error('Unknown command: ' + command + '; run --help');
   }
+}
+
+try {
+  main(process.argv.slice(2));
 } catch (error) {
   console.error('open-agent-skills: ' + (error instanceof Error ? error.message : String(error)));
   process.exitCode = 2;
