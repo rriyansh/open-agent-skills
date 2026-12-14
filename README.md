@@ -76,6 +76,22 @@ stays `.open-agent-skills/exports/` for existing scripts.
 
 Prefer a specific playbook or domain pack over pasting the complete catalog into every prompt. To generate a business-site brief, start with `business-web-design` and `auto-seo-and-pages`: brand-authorized typography, semantic metadata, supporting route scaffolds and evidence gates before publication. For a bakery or consumer label, choose `creative-brand-design` instead. Playbooks give guidance; they don't publish pages, draft verified legal policies from guesses, or override a host's instructions.
 
+### Review a category without installing it
+
+Run this from an existing workspace after putting `open-agent-skills` on PATH:
+
+```sh
+open-agent-skills export --category backend --by-category
+open-agent-skills export --category frontend --by-category
+```
+
+Inspect the generated `.open-agent-skills/exports/backend/AGENTS.md` and
+`.open-agent-skills/exports/frontend/AGENTS.md` as review copies. This does not
+replace a root `AGENTS.md` or register skills with a host. Category exports
+can coexist, and the CLI refuses to overwrite a conflicting edited export.
+After review, use `add` with the target for the host you actually use if you
+want to install an individual playbook instead.
+
 ## Supported install formats
 
 | Host | Target | Destination in the selected root |
