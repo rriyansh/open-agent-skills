@@ -66,10 +66,10 @@ export function memory(root: string, command: string | undefined, kind: string |
     const existing = lstatSync(file, { throwIfNoEntry: false });
     // A duplicate submitted note is a no-op, not a new copy with a fresh date.
     if (existing?.isFile() && existing.size <= 4608) {
-      const text = readFileSync(file, 'utf8');
+      const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
       const byline = '\n\n## Approved note\n\n';
       const separator = text.indexOf(byline);
-      if (separator >= 0 && text.slice(separator + byline.length) === note + '\n') return ['Unchanged ' + path];
+      if (separator >= 0 && text.slice(separator + byline.length) === note.replace(/\r\n/g, '\n') + '\n') return ['Unchanged ' + path];
     }
     if (!existing && savedNotes(dir).length >= 128) throw new Error('Memory is full; remove stale notes first');
     return apply(root, [{ path, contents: '# ' + kind + '\n\nRecorded: ' + new Date().toISOString().slice(0, 10) +
