@@ -4,6 +4,8 @@
 
 [Release v0.2.0](https://github.com/rriyansh/open-agent-skills/releases/tag/v0.2.0) · [Changelog](CHANGELOG.md) · [Build and package CI](https://github.com/rriyansh/open-agent-skills/actions/workflows/ci.yml)
 
+Maintained by [Reyansh Dixit](https://github.com/rriyansh), with related projects in the [portfolio](https://iamreyansh.online/).
+
 ## Quickstart & Run Commands
 
 Node.js 22.18+ on the Node 22 line, or Node.js 24+.
