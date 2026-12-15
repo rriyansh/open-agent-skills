@@ -62,7 +62,7 @@ test('JSON catalog is ordered, filterable, and distinguishes no results from usa
   for (const args of [
     ['list', '--search', '  '],
     ['list', '--json', '--json'],
-    ['check', '--json'],
+    ['print', 'truthful-mentor', '--json'],
     ['--version', 'extra'],
   ]) assert.equal(run(...args).status, 2);
 });
@@ -228,6 +228,35 @@ test('check reports matches, missing files, and local edits without writing', t 
   assert.match(drifted.stdout, /Missing .*principal-engineer/);
   assert.equal(readFileSync(path, 'utf8'), 'my project policy');
   assert.equal(run('check', '../outside', ...flags).status, 2);
+});
+test('JSON check emits an ordered, read-only report for clean and drifting installs', t => {
+  const dir = workspace(t);
+  const flags = ['--target', 'cursor', '--root', dir];
+  assert.equal(run('add', '--category', 'core', ...flags).status, 0);
+  const clean = run('check', '--category', 'core', '--json', ...flags);
+  assert.equal(clean.status, 0, clean.stderr);
+  assert.equal(clean.stderr, '');
+  assert.deepEqual(JSON.parse(clean.stdout), [
+    { path: '.cursor/rules/truthful-mentor.mdc', status: 'OK' },
+    { path: '.cursor/rules/principal-engineer.mdc', status: 'OK' },
+    { path: '.cursor/rules/realtime-workflow.mdc', status: 'OK' },
+  ]);
+
+  const changed = join(dir, '.cursor', 'rules', 'principal-engineer.mdc');
+  const removed = join(dir, '.cursor', 'rules', 'realtime-workflow.mdc');
+  writeFileSync(changed, 'project customization');
+  rmSync(removed);
+  const drift = run('check', '--category', 'core', '--json', ...flags);
+  assert.equal(drift.status, 1, drift.stderr);
+  assert.equal(drift.stderr, '');
+  assert.deepEqual(JSON.parse(drift.stdout).map(row => row.status), ['OK', 'Changed', 'Missing']);
+  assert.equal(readFileSync(changed, 'utf8'), 'project customization');
+  assert.equal(existsSync(removed), false);
+
+  const invalid = run('check', '--category', 'unknown-category', '--json', ...flags);
+  assert.equal(invalid.status, 2);
+  assert.equal(invalid.stdout, '');
+  assert.match(invalid.stderr, /unknown category/i);
 });
 test('check refuses symlink parents', { skip: process.platform === 'win32' }, t => {
   const dir = workspace(t);

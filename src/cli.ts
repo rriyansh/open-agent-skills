@@ -13,7 +13,7 @@ const usage = {
   list: 'list [--category CATEGORY] [--search TERM] [--json]',
   print: 'print SKILL',
   add: 'add SKILL|--all|--category CATEGORY [--target agents|claude|cursor|gemini] [--root DIR]',
-  check: 'check [SKILL|--category CATEGORY] [--target agents|claude|cursor|gemini] [--root DIR]',
+  check: 'check [SKILL|--category CATEGORY] [--target agents|claude|cursor|gemini] [--root DIR] [--json]',
   export: 'export [--category CATEGORY] [--by-category] [--root DIR]',
   memory: 'memory init|list|read FILE|record KIND [--root DIR]',
 };
@@ -22,7 +22,7 @@ const commandDetails = {
   list: 'Search the bundled catalog. Exit codes: 0 matches, 1 no matches, 2 invalid input.',
   print: 'Print a single bundled playbook to stdout without installing it.',
   add: 'Install bundled playbooks without replacing custom edits.',
-  check: 'Compare installed playbooks without changing files. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
+  check: 'Compare installed playbooks without changing files. Use --json for path and status records. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
   export: 'Write review copies separately from your project instructions. Use --by-category to keep category packs side by side.',
   memory: 'Pipe an explicitly approved note on standard input for memory record. Supported kinds: preference, brand, decision, fix.',
 };
@@ -96,7 +96,7 @@ function args(argv: readonly string[]) {
   if (category && !['list', 'add', 'check', 'export'].includes(name)) throw new Error('--category is not accepted by ' + name);
   if (search && command !== 'list') throw new Error('--search is only accepted by list');
   if (byCategory && command !== 'export') throw new Error('--by-category is only accepted by export');
-  if (json && command !== 'list') throw new Error('--json is only accepted by list');
+  if (json && command !== 'list' && command !== 'check') throw new Error('--json is only accepted by list and check');
   if (all && command !== 'add') throw new Error('--all is only accepted by add');
   if ((category && all) || ((category || all) && positional.length)) throw new Error('Choose a single skill selection');
   return { command, positional, root, target, category, search, all, json, byCategory };
@@ -151,7 +151,8 @@ function main(argv: readonly string[]) {
     case 'check': {
       const selected = positional.length ? [skillName(positional[0])] : matching(category);
       const results = check(root, selected.map(name => dest(name, target)));
-      for (const { path, status } of results) console.log(status + ' ' + path);
+      if (json) console.log(JSON.stringify(results));
+      else for (const { path, status } of results) console.log(status + ' ' + path);
       if (results.some(result => result.status !== 'OK')) process.exitCode = 1;
       break;
     }
