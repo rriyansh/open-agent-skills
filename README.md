@@ -68,7 +68,16 @@ Use `open-agent-skills <command> --help` (or `-h`) for focused usage and exit co
 
 `list --json` writes only the JSON array to stdout. It exits 0 for matches, 1 with `[]` for no matches, and 2 for invalid input (details on stderr).
 
-For CI, run `open-agent-skills check --category core --target cursor --json` to get a JSON array of workspace-relative `path` and `status` records. Status values are `OK`, `Missing`, and `Changed`. Save stdout as a CI artifact to see which files drifted without parsing the default text output. Exit codes stay the same: 0 for a match, 1 for drift, and 2 with details on stderr for invalid input or blocked paths. This command never installs or modifies files.
+To reproduce the CI check locally, run from a disposable project directory:
+
+```sh
+open-agent-skills add truthful-mentor --target cursor
+open-agent-skills check truthful-mentor --target cursor --json
+```
+
+The first command installs one file; the second only compares it. Keep the same CLI version, target, and skill selection in both commands. On a real project, check the reviewed files in CI rather than installing over the files you intend to verify.
+
+For a reviewed category pack, `open-agent-skills check --category core --target cursor --json` returns a JSON array of workspace-relative `path` and `status` records. Status values are `OK`, `Missing`, and `Changed`. Save stdout as a CI artifact to see which files drifted without parsing the default text output. Exit codes stay the same: 0 for a match, 1 for drift, and 2 with details on stderr for invalid input or blocked paths. This command never installs or modifies files.
 
 Keep export packs side by side with `export --category frontend --by-category` and
 `export --category backend --by-category`. These write to separate
