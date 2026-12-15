@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -402,4 +403,39 @@ test('record recognizes an unchanged CRLF note from a previous day without rewri
   assert.equal(retry.status, 0, retry.stderr);
   assert.match(retry.stdout, /Unchanged/);
   assert.equal(readFileSync(path, 'utf8'), note);
+});
+
+
+test('piping equivalent LF and CRLF notes consumes one memory slot', t => {
+  const dir = workspace(t);
+  const note = 'Prefer portable fixtures.\nRun offline first.';
+  const record = input => spawnSync(process.execPath, [
+    executable, 'memory', 'record', 'decision', '--root', dir,
+  ], { encoding: 'utf8', input, timeout: 10_000 });
+  assert.equal(run('memory', 'init', '--root', dir).status, 0);
+  const first = record(note.replace(/\n/g, '\r\n'));
+  assert.equal(first.status, 0, first.stderr);
+  assert.match(first.stdout, /^Wrote /);
+  const second = record(note);
+  assert.equal(second.status, 0, second.stderr);
+  assert.equal(second.stdout, first.stdout.replace(/^Wrote /, 'Unchanged '));
+  assert.equal(run('memory', 'list', '--root', dir).stdout.trim().split('\n').length, 1);
+});
+
+test('a previously CRLF-hashed memory note keeps its ID and bytes', t => {
+  const dir = workspace(t);
+  const note = 'Keep checked-in fixtures.\nRun the CLI offline.';
+  const windowsNote = note.replace(/\n/g, '\r\n');
+  const id = 'decision-' + createHash('sha256').update(windowsNote).digest('hex').slice(0, 16) + '.md';
+  const content = '# decision\n\nRecorded: 2000-01-01\n\n## Approved note\n\n' + windowsNote + '\n';
+  assert.equal(run('memory', 'init', '--root', dir).status, 0);
+  const path = join(dir, '.openagent', 'memory', id);
+  writeFileSync(path, content, 'utf8');
+  const result = spawnSync(process.execPath, [executable, 'memory', 'record', 'decision', '--root', dir], {
+    encoding: 'utf8', input: note, timeout: 10_000,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Unchanged/);
+  assert.equal(run('memory', 'list', '--root', dir).stdout.trim(), id);
+  assert.equal(readFileSync(path, 'utf8'), content);
 });

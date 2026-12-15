@@ -60,16 +60,25 @@ export function memory(root: string, command: string | undefined, kind: string |
   }
   if (command === 'record' && kind !== undefined && (kinds as readonly string[]).includes(kind)) {
     const dir = enableDirectory(root);
-    const note = readNote();
-    const path = directory + '/' + kind + '-' + createHash('sha256').update(note).digest('hex').slice(0, 16) + '.md';
+    const note = readNote().replace(/\r\n/g, '\n');
+    const notePath = (text: string) => directory + '/' + kind + '-' + createHash('sha256').update(text).digest('hex').slice(0, 16) + '.md';
+    const path = notePath(note);
     const file = join(dir, path.split('/').at(-1)!);
     const existing = lstatSync(file, { throwIfNoEntry: false });
     // A duplicate submitted note is a no-op, not a new copy with a fresh date.
-    if (existing?.isFile() && existing.size <= 4608) {
-      const text = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    const matchesNote = (filename: string, entry: typeof existing) => {
+      if (!entry?.isFile() || entry.size > 4608) return false;
+      const text = readFileSync(filename, 'utf8').replace(/\r\n/g, '\n');
       const byline = '\n\n## Approved note\n\n';
       const separator = text.indexOf(byline);
-      if (separator >= 0 && text.slice(separator + byline.length) === note.replace(/\r\n/g, '\n') + '\n') return ['Unchanged ' + path];
+      return separator >= 0 && text.slice(separator + byline.length) === note + '\n';
+    };
+    if (matchesNote(file, existing)) return ['Unchanged ' + path];
+    // Earlier releases hashed CRLF input as supplied. Keep existing IDs and files intact.
+    const legacyPath = notePath(note.replace(/\n/g, '\r\n'));
+    if (!existing && legacyPath !== path) {
+      const legacyFile = join(dir, legacyPath.split('/').at(-1)!);
+      if (matchesNote(legacyFile, lstatSync(legacyFile, { throwIfNoEntry: false }))) return ['Unchanged ' + legacyPath];
     }
     if (!existing && savedNotes(dir).length >= 128) throw new Error('Memory is full; remove stale notes first');
     return apply(root, [{ path, contents: '# ' + kind + '\n\nRecorded: ' + new Date().toISOString().slice(0, 10) +
