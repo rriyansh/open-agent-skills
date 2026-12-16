@@ -1,9 +1,10 @@
 import { lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { skillDiff } from './diff.ts';
 
 type Output = { readonly path: string; readonly contents: string };
 type Status = 'Missing' | 'Changed' | 'OK';
-type Destination = { readonly absolute: string; readonly status: Status };
+type Destination = { readonly absolute: string; readonly status: Status; readonly existing?: string };
 
 function inspect(path: string) {
   return lstatSync(path, { throwIfNoEntry: false });
@@ -44,12 +45,16 @@ function destination(base: string, output: Output, createParents: boolean): Dest
   // Git may check out text with CRLF on Windows. Compare textual content
   // without rewriting the user's line endings or overlooking other edits.
   const same = existing.replace(/\r\n/g, '\n') === output.contents.replace(/\r\n/g, '\n');
-  return { absolute, status: same ? 'OK' : 'Changed' };
+  return { absolute, status: same ? 'OK' : 'Changed', existing };
 }
 
-export function check(root: string, outputs: readonly Output[]) {
+export function check(root: string, outputs: readonly Output[], includeDetails = false) {
   const base = workspaceRoot(root);
-  return outputs.map(output => ({ path: output.path, status: destination(base, output, false).status }));
+  return outputs.map(output => {
+    const { status, existing } = destination(base, output, false);
+    return { path: output.path, status, ...(includeDetails && status === 'Changed' && existing !== undefined
+      ? { details: skillDiff(output.contents, existing) } : {}) };
+  });
 }
 
 export function apply(root: string, outputs: readonly Output[]): readonly string[] {

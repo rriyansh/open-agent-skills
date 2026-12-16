@@ -41,7 +41,7 @@ npx --yes --package="$package" open-agent-skills add "$skill"
 npx --yes --package="$package" open-agent-skills check "$skill"
 ```
 
-`print` shows the playbook without writing to your project. `add` installs that one file at `.agents/skills/<playbook-id>/SKILL.md` by default. `check` confirms the file matches the package without changing it. LF and CRLF line endings are equivalent; other edits are still reported and never overwritten. For another supported host, use the same `--target` on `add` and `check`.
+`print` shows the playbook without writing to your project. `add` installs that one file at `.agents/skills/<playbook-id>/SKILL.md` by default. `check` confirms the file matches the package without changing it. LF and CRLF line endings are equivalent; other edits are still reported and never overwritten. For another supported host, use the same `--target` on `add`, `check`, and `diff`.
 
 First use downloads the Git source and build dependencies. The installed CLI itself does not contact a model or require an API key. For reproducible usage, keep the release tag or substitute a reviewed commit rather than using `main`.
 
@@ -62,13 +62,16 @@ Use the same npx prefix before the commands below; these short forms assume the 
 | `open-agent-skills print queue-worker-reliability` | Copy one concise playbook into a normal chat. |
 | `open-agent-skills add --all --target claude` | Install all bundled playbooks into the current project's Claude Code skill folders. |
 | `open-agent-skills check --category security` | Read-only check of the 12 default-target files; 0 content match, 1 missing or changed, 2 blocked path or bad arguments. |
+| `open-agent-skills diff truthful-mentor` | Explain what changed in one installed playbook, without printing or replacing local text. |
 | `open-agent-skills export --category frontend` | Write review copies as AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules and CHAT.md in an isolated exports folder. |
 
 Use `open-agent-skills <command> --help` (or `-h`) for focused usage and exit codes where applicable, without running the command.
 
 `list --json` writes only the JSON array to stdout. It exits 0 for matches, 1 with `[]` for no matches, and 2 for invalid input (details on stderr).
 
-For CI, run `open-agent-skills check --category core --target cursor --json` to get a JSON array of workspace-relative `path` and `status` records. Status values are `OK`, `Missing`, and `Changed`. Save stdout as a CI artifact to see which files drifted without parsing the default text output. Exit codes stay the same: 0 for a match, 1 for drift, and 2 with details on stderr for invalid input or blocked paths. This command never installs or modifies files.
+Run `open-agent-skills diff truthful-mentor --target agents --root .` to see a read-only summary of changed sections, nested headings, frontmatter fields, and verification step positions. Both `diff --json` and `check --json` return an array of workspace-relative `path` and `status` records. Only `Changed` records add a `details` object; `OK` and `Missing` records are unchanged. Exit codes stay the same: 0 for a match, 1 for a missing or changed skill, and 2 for invalid input or a blocked path.
+
+The summary uses packaged labels, counts, and positions. Local-only labels use placeholders; added local headings and sections include their source line. Local prose, values, and commands aren't printed. Fenced examples aren't interpreted as headings. Frontmatter comparisons scan conventional top-level fields rather than running a YAML interpreter; unsupported or malformed syntax can appear as an opaque frontmatter change. Verification steps are positional within headings like **Verify** and **Verification**. Edits beyond LF/CRLF conversion still report `Changed`. Lists show up to 50 entries each and count any omitted results.
 
 Keep export packs side by side with `export --category frontend --by-category` and
 `export --category backend --by-category`. These write to separate
