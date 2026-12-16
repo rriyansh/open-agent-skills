@@ -468,3 +468,80 @@ test('a previously CRLF-hashed memory note keeps its ID and bytes', t => {
   assert.equal(run('memory', 'list', '--root', dir).stdout.trim(), id);
   assert.equal(readFileSync(path, 'utf8'), content);
 });
+
+test('diff identifies metadata, nested headings, sections and verification changes without leaking local text', t => {
+  const dir = workspace(t);
+  const name = 'release-package-smoke';
+  const path = join(dir, '.agents', 'skills', name, 'SKILL.md');
+  const flags = ['--root', dir];
+  assert.equal(run('diff', name, ...flags).status, 1);
+  assert.equal(JSON.parse(run('diff', name, '--json', ...flags).stdout)[0].status, 'Missing');
+  assert.equal(run('add', name, ...flags).status, 0);
+  const first = readFileSync(path, 'utf8');
+  assert.equal(run('diff', name, ...flags).status, 0);
+  const modified = first
+    .replace(/^description:.*$/m, 'description: DO_NOT_LEAK_VALUE\nprivate_key_DO_NOT_LEAK: DO_NOT_LEAK_VALUE')
+    .replace('## Anti-pattern', '## DO_NOT_LEAK_HEADING\n\n### Duplicate\nSame\n\n### Duplicate\nDifferent')
+    .replace('Record exact artifact, tag, installed version and output in CI.',
+      '1. DO_NOT_LEAK_STEP\n2. Another verification step\n\n~~~md\n## DO_NOT_LEAK_FENCED_HEADING\n~~~');
+  writeFileSync(path, modified);
+  const result = run('diff', name, '--json', ...flags);
+  assert.equal(result.status, 1, result.stderr);
+  assert.equal(result.stderr, '');
+  const [row] = JSON.parse(result.stdout);
+  assert.equal(row.status, 'Changed');
+  const { details } = row;
+  assert.ok(details.frontmatter.fields.items.some(d => d.name === 'description' && d.change === 'changed'));
+  assert.ok(details.frontmatter.fields.items.some(d => d.name === 'Local field 1' && d.change === 'added'));
+  assert.ok(details.headings.items.some(d => d.name.endsWith(' / Anti-pattern') && d.change === 'removed'));
+  assert.equal(details.headings.items.filter(d => d.change === 'added').length, 3);
+  assert.deepEqual(details.headings.items.filter(d => d.change === 'added').map(d => d.installedLine),
+    modified.split('\n').flatMap((line, i) => /^(## DO_NOT_LEAK_HEADING|### Duplicate)$/.test(line) ? [i + 1] : []));
+  assert.ok(details.sections.items.some(d => d.name.endsWith(' / Verify') && d.change === 'changed'));
+  assert.deepEqual(details.verification.items[0].indices.items.slice(0, 2), [
+    { index: 1, change: 'changed' }, { index: 2, change: 'added' },
+  ]);
+  assert.equal(run('check', name, '--json', ...flags).stdout, result.stdout);
+  const human = run('diff', name, ...flags);
+  assert.match(human.stdout, /Verification steps in .*Verify: 1 changed, 2 added/);
+  assert.doesNotMatch(result.stdout + human.stdout, /DO_NOT_LEAK/);
+  assert.equal(readFileSync(path, 'utf8'), modified);
+  writeFileSync(path, first.replace('## Verify\n\n', '## Verify\n\n1. New prerequisite\n\n'));
+  const [inserted] = JSON.parse(run('diff', name, '--json', ...flags).stdout);
+  assert.deepEqual(inserted.details.verification.items[0].indices.items, [{ index: 1, change: 'added' }]);
+});
+
+test('diff handles missing and malformed metadata and preserves formatting-only drift', t => {
+  const dir = workspace(t);
+  const name = 'truthful-mentor';
+  const flags = ['--target', 'cursor', '--root', dir];
+  const path = join(dir, '.cursor', 'rules', name + '.mdc');
+  assert.equal(run('add', name, ...flags).status, 0);
+  const first = readFileSync(path, 'utf8');
+  const compare = (content, expectedStatus = 1) => {
+    writeFileSync(path, content);
+    const result = run('diff', name, '--json', ...flags);
+    assert.equal(result.status, expectedStatus, result.stderr);
+    return JSON.parse(result.stdout)[0];
+  };
+  assert.equal(compare(first.replace(/\n/g, '\r\n'), 0).status, 'OK');
+  assert.equal(compare(first + '\n').details.unclassifiedChange, true);
+  assert.equal(compare(first.replace(/^---\n[\s\S]*?\n---\n/, '')).details.frontmatter.installed, 'missing');
+  assert.equal(compare(first.replace('alwaysApply: false', 'broken key line')).details.frontmatter.installed, 'malformed');
+  assert.equal(compare(first.replace('\n---\n', '\n')).details.frontmatter.installed, 'malformed');
+  assert.equal(run('diff', ...flags).status, 2);
+  assert.equal(run('diff', 'unknown-bundled-skill', ...flags).status, 2);
+});
+
+test('diff refuses a symlinked installed asset', { skip: process.platform === 'win32' }, t => {
+  const dir = workspace(t);
+  const path = join(dir, '.agents', 'skills', 'truthful-mentor');
+  const external = join(dir, 'external.md');
+  mkdirSync(path, { recursive: true });
+  writeFileSync(external, 'DO_NOT_LEAK_OUTSIDE');
+  symlinkSync(external, join(path, 'SKILL.md'));
+  const result = run('diff', 'truthful-mentor', '--root', dir, '--json');
+  assert.equal(result.status, 2, result.stderr);
+  assert.equal(result.stdout, '');
+  assert.doesNotMatch(result.stderr, /DO_NOT_LEAK_OUTSIDE/);
+});

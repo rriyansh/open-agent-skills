@@ -14,6 +14,7 @@ const usage = {
   print: 'print SKILL',
   add: 'add SKILL|--all|--category CATEGORY [--target agents|claude|cursor|gemini] [--root DIR]',
   check: 'check [SKILL|--category CATEGORY] [--target agents|claude|cursor|gemini] [--root DIR] [--json]',
+  diff: 'diff SKILL [--target agents|claude|cursor|gemini] [--root DIR] [--json]',
   export: 'export [--category CATEGORY] [--by-category] [--root DIR]',
   memory: 'memory init|list|read FILE|record KIND [--root DIR]',
 };
@@ -22,7 +23,8 @@ const commandDetails = {
   list: 'Search the bundled catalog. Exit codes: 0 matches, 1 no matches, 2 invalid input.',
   print: 'Print a single bundled playbook to stdout without installing it.',
   add: 'Install bundled playbooks without replacing custom edits.',
-  check: 'Compare installed playbooks without changing files. Use --json for path and status records. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
+  check: 'Compare installed playbooks without changing files. Use --json for path, status and drift details. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
+  diff: 'Explain drift in one installed skill. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
   export: 'Write review copies separately from your project instructions. Use --by-category to keep category packs side by side.',
   memory: 'Pipe an explicitly approved note on standard input for memory record. Supported kinds: preference, brand, decision, fix.',
 };
@@ -91,12 +93,12 @@ function args(argv: readonly string[]) {
     } else if (token !== undefined) positional.push(token);
   }
   const name = command ?? '';
-  if (used.has('--target') && !['add', 'check'].includes(name)) throw new Error('--target is only accepted by add and check');
-  if (used.has('--root') && !['add', 'check', 'init', 'export', 'memory'].includes(name)) throw new Error('--root is not accepted by ' + name);
+  if (used.has('--target') && !['add', 'check', 'diff'].includes(name)) throw new Error('--target is only accepted by add, check and diff');
+  if (used.has('--root') && !['add', 'check', 'diff', 'init', 'export', 'memory'].includes(name)) throw new Error('--root is not accepted by ' + name);
   if (category && !['list', 'add', 'check', 'export'].includes(name)) throw new Error('--category is not accepted by ' + name);
   if (search && command !== 'list') throw new Error('--search is only accepted by list');
   if (byCategory && command !== 'export') throw new Error('--by-category is only accepted by export');
-  if (json && command !== 'list' && command !== 'check') throw new Error('--json is only accepted by list and check');
+  if (json && !['list', 'check', 'diff'].includes(name)) throw new Error('--json is only accepted by list, check and diff');
   if (all && command !== 'add') throw new Error('--all is only accepted by add');
   if ((category && all) || ((category || all) && positional.length)) throw new Error('Choose a single skill selection');
   return { command, positional, root, target, category, search, all, json, byCategory };
@@ -110,7 +112,7 @@ function main(argv: readonly string[]) {
     return;
   }
   const { command, positional, root, target, category, search, all, json, byCategory } = args(argv);
-  const expected = command === 'add' && !category && !all || command === 'print' ? 1 : 0;
+  const expected = command === 'add' && !category && !all || command === 'print' || command === 'diff' ? 1 : 0;
   if (command === 'check' || command === 'memory' ? positional.length > (command === 'memory' ? 2 : 1) : positional.length !== expected) {
     throw new Error('Wrong number of arguments; run --help');
   }
@@ -148,11 +150,37 @@ function main(argv: readonly string[]) {
       for (const line of apply(root, selected.map(name => dest(name, target)))) console.log(line);
       break;
     }
+    case 'diff':
     case 'check': {
       const selected = positional.length ? [skillName(positional[0])] : matching(category);
-      const results = check(root, selected.map(name => dest(name, target)));
+      const results = check(root, selected.map(name => dest(name, target)), json || command === 'diff');
       if (json) console.log(JSON.stringify(results));
-      else for (const { path, status } of results) console.log(status + ' ' + path);
+      else for (const { path, status, details } of results) {
+        console.log(status + ' ' + path);
+        if (details) {
+          const rows = [
+            ['Section', details.sections],
+            ['Heading', details.headings],
+            ['Frontmatter field', details.frontmatter.fields],
+          ] as const;
+          for (const [kind, { items, omitted }] of rows) {
+            for (const { name, change, installedLine } of items) {
+              console.log('  ' + kind + ' ' + change + ': ' + name + (installedLine ? ' (line ' + installedLine + ')' : ''));
+            }
+            if (omitted) console.log('  ' + kind + ': ' + omitted + ' more');
+          }
+          if (details.headingOrderChanged) console.log('  Order of shared headings changed');
+          if (details.frontmatter.changed) {
+            console.log('  Frontmatter changed (' + details.frontmatter.packaged + ' → ' + details.frontmatter.installed + ')');
+          }
+          for (const { section, indices } of details.verification.items) {
+            const steps = indices.items.map(({ index, change }) => index + ' ' + change).join(', ');
+            console.log('  Verification steps in ' + section + ': ' + steps + (indices.omitted ? ' (+' + indices.omitted + ' more)' : ''));
+          }
+          if (details.verification.omitted) console.log('  Verification: ' + details.verification.omitted + ' more sections');
+          if (details.unclassifiedChange) console.log('  Other formatting differs');
+        }
+      }
       if (results.some(result => result.status !== 'OK')) process.exitCode = 1;
       break;
     }
