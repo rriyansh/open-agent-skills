@@ -6,6 +6,15 @@
 
 Maintained by [Reyansh Dixit](https://github.com/rriyansh), with related projects in the [portfolio](https://iamreyansh.online/).
 
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Runtime | Node.js and TypeScript ES modules, with no npm runtime dependencies; use Node.js 22.18+ or 24+ for the direct-source commands below |
+| Skill data | Local Markdown playbooks; CLI supports catalog lookup, installation/export, and read-only structured drift checks |
+| Packaging | TypeScript compiler emits the JavaScript npm executable; the package includes the skill catalog |
+| Verification | Built-in `node --test` runner and GitHub Actions build/package checks on Linux, macOS, and Windows |
+
 ## Quickstart & Run Commands
 
 Node.js 22.18+ on the Node 22 line, or Node.js 24+.
