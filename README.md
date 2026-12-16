@@ -73,6 +73,18 @@ Run `open-agent-skills diff truthful-mentor --target agents --root .` to see a r
 
 The summary uses packaged labels, counts, and positions. Local-only labels use placeholders; added local headings and sections include their source line. Local prose, values, and commands aren't printed. Fenced examples aren't interpreted as headings. Frontmatter comparisons scan conventional top-level fields rather than running a YAML interpreter; unsupported or malformed syntax can appear as an opaque frontmatter change. Verification steps are positional within headings like **Verify** and **Verification**. Edits beyond LF/CRLF conversion still report `Changed`. Lists show up to 50 entries each and count any omitted results.
 
+
+#### Save a drift report in CI
+
+Use the same skill ID, target, and workspace root you used during installation. Use the CLI built from this revision or from a release containing `diff`.
+
+```sh
+open-agent-skills diff exact-head-ci-verification --root .
+open-agent-skills check exact-head-ci-verification --root . --json > skill-check.json
+```
+
+The second command still exits `1` on drift, even with stdout redirected. Configure your CI artifact upload to run even when this check fails so `skill-check.json` is available for review. For a changed file, look at `details.headings`, `details.sections`, `details.frontmatter.fields`, and `details.verification` to see what changed. A local-only heading or section has an `installedLine` pointing to its location in the installed file. Review the installed file locally to see its text.
+
 Keep export packs side by side with `export --category frontend --by-category` and
 `export --category backend --by-category`. These write to separate
 `.open-agent-skills/exports/<category>/` folders without touching either the old
