@@ -23,7 +23,7 @@ const commandDetails = {
   list: 'Search the bundled catalog. Exit codes: 0 matches, 1 no matches, 2 invalid input.',
   print: 'Print a single bundled playbook to stdout without installing it.',
   add: 'Install bundled playbooks without replacing custom edits.',
-  check: 'Compare installed playbooks without changing files. Use --json for path, status and drift details. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
+  check: 'Compare installed playbooks without changing files. With no selector, check the full catalog for the chosen target. Use --json for path, status and drift details. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
   diff: 'Explain drift in one installed skill. Exit codes: 0 match, 1 missing or changed, 2 invalid input or blocked path.',
   export: 'Write review copies separately from your project instructions. Use --by-category to keep category packs side by side.',
   memory: 'Pipe an explicitly approved note on standard input for memory record. Supported kinds: preference, brand, decision, fix.',

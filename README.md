@@ -31,7 +31,7 @@ Start with the result you want. Install one playbook first; you can add a pack l
 | Check text contrast over a gradient | `color-and-gradient` | Test the weakest foreground/background pair across the rendered gradient. |
 | Verify an npm release before publishing | `release-package-smoke` | Test the packed artifact from a clean install, not just the source checkout. |
 
-From your project directory with Node.js 22+, npm, and Git, copy this recipe. It starts with the product demo playbook; to use a different one, copy its ID from the table into the `skill=` line.
+From your project directory with Node.js 22+, npm, and Git, copy this recipe. The 22.18+ requirement above applies only when running TypeScript source directly; this tagged npm recipe uses the built CLI. It starts with the product demo playbook; to use a different one, copy its ID from the table into the `skill=` line.
 
 ```sh
 package='git+https://github.com/rriyansh/open-agent-skills.git#v0.2.0'
