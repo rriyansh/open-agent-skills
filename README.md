@@ -161,6 +161,13 @@ The CLI has no runtime dependencies or network requests. It uses preflight check
 
 Build and test a checkout with `npm ci --ignore-scripts && npm test`. The [package workflow](.github/workflows/ci.yml) also packs the repository and invokes the installed binary on Node 22/24 on Linux and Node 24 on Windows and macOS. It checks the installed version against the manifest, validates filtered catalog JSON, installs all packaged entries in a temporary directory, and exercises export and read-only checks. It does not validate native activation in each host.
 
+To locate an added heading without printing the local instructions, run
+`open-agent-skills diff SKILL --json` and inspect
+`details.headings.items[].installedLine`. A `Local heading N` name is a
+placeholder; use the line number to review the actual heading in your editor.
+This also applies to underlined Markdown headings that start with non-Latin
+letters or numbers.
+
 [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 ## Catalog index

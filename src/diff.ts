@@ -64,7 +64,7 @@ function document(markdown: string) {
     const atx = /^ {0,3}(#{1,6})(?:[ \t]+(.*)|$)/.exec(line);
     const next = lines[i + 1] ?? '';
     const underline = /^ {0,3}(=+|-+)[ \t]*$/.exec(next)?.[1];
-    const setext = !atx && underline && /^ {0,3}[A-Za-z0-9]/.test(line) ? underline : undefined;
+    const setext = !atx && underline && /^ {0,3}[\p{L}\p{N}]/u.test(line) ? underline : undefined;
     if (!atx && !setext) {
       section.lines.push(line);
       continue;
