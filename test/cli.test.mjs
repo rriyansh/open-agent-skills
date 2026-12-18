@@ -545,3 +545,20 @@ test('diff refuses a symlinked installed asset', { skip: process.platform === 'w
   assert.equal(result.stdout, '');
   assert.doesNotMatch(result.stderr, /DO_NOT_LEAK_OUTSIDE/);
 });
+
+test('diff recognizes non-Latin Setext headings without exposing local text', t => {
+  const dir = workspace(t);
+  const name = 'release-package-smoke';
+  const path = join(dir, '.agents', 'skills', name, 'SKILL.md');
+  assert.equal(run('add', name, '--root', dir).status, 0);
+  const local = readFileSync(path, 'utf8') + '\n\nपरीक्षण के परिणाम\n-----------------\n\nLocal details.\n';
+  writeFileSync(path, local);
+  const result = run('diff', name, '--json', '--root', dir);
+  assert.equal(result.status, 1, result.stderr);
+  const [row] = JSON.parse(result.stdout);
+  assert.deepEqual(row.details.headings.items, [{
+    name: 'Local heading 1', change: 'added',
+    installedLine: local.split('\n').indexOf('परीक्षण के परिणाम') + 1,
+  }]);
+  assert.doesNotMatch(result.stdout, /परीक्षण|Local details/);
+});
